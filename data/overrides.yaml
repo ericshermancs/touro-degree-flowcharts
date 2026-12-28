@@ -1,0 +1,578 @@
+# Curated overrides & range-header expansions for courses written as ranges
+# (e.g. "BION 101-102") or residing outside the undergrad catalog PDF.
+
+BION 101:
+  title: Principles of Biology I
+  short_title: Principles of Bio I
+  credits: 4
+  department: BION
+  offering: Annual (Fall)
+  prereqs: []
+  coreqs: []
+  description: First semester of the two-semester introduction to biological principles including cell structure, metabolism, and genetics (with lab).
+  catalog_page: 125
+
+BION 102:
+  title: Principles of Biology II
+  short_title: Principles of Bio II
+  credits: 4
+  department: BION
+  offering: Annual (Spring)
+  prereqs: [BION 101]
+  coreqs: []
+  description: Continuation of BION 101 covering evolution, diversity of life, plant/animal physiology, and ecology (with lab).
+  catalog_page: 125
+
+BION 222:
+  title: Anatomy and Physiology I
+  short_title: Anatomy & Phys I
+  credits: 4
+  department: BION
+  offering: Fall
+  prereqs: [BION 102]
+  coreqs: []
+  catalog_page: 125
+
+BION 223:
+  title: Anatomy and Physiology II
+  short_title: Anatomy & Phys II
+  credits: 4
+  department: BION
+  offering: Spring
+  prereqs: [BION 222]
+  coreqs: []
+  catalog_page: 125
+
+BION 420:
+  title: Medical Physiology
+  short_title: Medical Physiology
+  credits: 3
+  department: BION
+  offering: Varies
+  prereqs: [BION 102]
+  coreqs: []
+  catalog_page: 92
+
+CPCN 101:
+  title: Principles of Inorganic Chemistry I
+  short_title: Inorganic Chem I
+  credits: 4
+  department: CPCN
+  offering: Annual (Fall)
+  prereqs: [MATN 120]
+  coreqs: []
+  description: Atomic structure, stoichiometry, bonding, states of matter, and thermodynamics (with lab).
+  catalog_page: 133
+
+CPCN 102:
+  title: Principles of Inorganic Chemistry II
+  short_title: Inorganic Chem II
+  credits: 4
+  department: CPCN
+  offering: Annual (Spring)
+  prereqs: [CPCN 101]
+  coreqs: []
+  description: Equilibria, kinetics, acids/bases, electrochemistry, and qualitative analysis (with lab).
+  catalog_page: 133
+
+CPCN 201:
+  title: Principles of Organic Chemistry I
+  short_title: Organic Chem I
+  credits: 4
+  department: CPCN
+  offering: Annual (Fall)
+  prereqs: [CPCN 102]
+  coreqs: []
+  description: Structure, stereochemistry, mechanisms, and synthesis of organic compounds (with lab).
+  catalog_page: 133
+
+CPCN 202:
+  title: Principles of Organic Chemistry II
+  short_title: Organic Chem II
+  credits: 4
+  department: CPCN
+  offering: Annual (Spring)
+  prereqs: [CPCN 201]
+  coreqs: []
+  description: Continuation of Organic Chemistry I including spectroscopy and aromatic/carbonyl reactions (with lab).
+  catalog_page: 133
+
+CPCN 301:
+  title: Advanced Organic Chemistry
+  short_title: Adv. Organic Chem
+  credits: 3
+  department: CPCN
+  offering: Annual
+  prereqs: [CPCN 202]
+  coreqs: []
+  description: Continuation and amplification of Organic Chemistry I-II covering spectroscopy, mechanisms, and synthetic methods.
+  catalog_page: 134
+
+CPCN 311:
+  title: Biochemistry I
+  short_title: Biochemistry I
+  credits: 3
+  department: CPCN
+  offering: Annual
+  prereqs: [CPCN 202]
+  coreqs: []
+  catalog_page: 134
+
+CPCN 421:
+  title: Principles of Physical Chemistry I
+  short_title: Physical Chem I
+  credits: 3
+  department: CPCN
+  offering: Annual
+  prereqs: [CPCN 102, MATN 122]
+  coreqs: [MATN 201]
+  catalog_page: 134
+
+CPCN 422:
+  title: Principles of Physical Chemistry II
+  short_title: Physical Chem II
+  credits: 3
+  department: CPCN
+  offering: Annual
+  prereqs: [CPCN 421]
+  coreqs: []
+  catalog_page: 134
+
+CPPN 101:
+  title: General Physics I
+  short_title: General Physics I
+  credits: 4
+  department: CPPN
+  offering: Annual (Fall)
+  prereqs: [MATN 120]
+  coreqs: []
+  description: Mechanics, kinematics, dynamics, energy, momentum, and rotational motion (with lab).
+  catalog_page: 134
+
+CPPN 102:
+  title: General Physics II
+  short_title: General Physics II
+  credits: 4
+  department: CPPN
+  offering: Annual (Spring)
+  prereqs: [CPPN 101]
+  coreqs: []
+  description: Electricity, magnetism, waves, optics, and modern physics (with lab).
+  catalog_page: 134
+
+MATN 121:
+  title: Calculus I
+  short_title: Calculus I
+  credits: 4
+  department: MATN
+  offering: Annual (Fall)
+  prereqs: [MATN 120]
+  coreqs: []
+  description: Limits, continuity, derivatives, applications of differentiation, and introduction to integration.
+  catalog_page: 163
+
+MATN 122:
+  title: Calculus II
+  short_title: Calculus II
+  credits: 4
+  department: MATN
+  offering: Annual (Spring)
+  prereqs: [MATN 121]
+  coreqs: []
+  description: Techniques and applications of integration, sequences, series, and polar/parametric curves.
+  catalog_page: 163
+
+MATN 201:
+  title: Advanced Calculus I
+  short_title: Adv. Calculus I
+  credits: 3
+  department: MATN
+  offering: Annual (Fall)
+  prereqs: [MATN 122]
+  coreqs: []
+  catalog_page: 163
+
+MATN 202:
+  title: Advanced Calculus II
+  short_title: Adv. Calculus II
+  credits: 3
+  department: MATN
+  offering: Annual (Spring)
+  prereqs: [MATN 201]
+  coreqs: []
+  catalog_page: 163
+
+MATN 301:
+  title: Foundations of Analysis I
+  short_title: Analysis I
+  credits: 3
+  department: MATN
+  offering: Upon Request
+  prereqs: [MATN 202]
+  coreqs: []
+  catalog_page: 164
+
+MATN 302:
+  title: Foundations of Analysis II
+  short_title: Analysis II
+  credits: 3
+  department: MATN
+  offering: Upon Request
+  prereqs: [MATN 301]
+  coreqs: []
+  catalog_page: 164
+
+MATN 341:
+  title: Numerical Methods I
+  short_title: Numerical Methods I
+  credits: 3
+  department: MATN
+  offering: Upon Request
+  prereqs: [MATN 202]
+  coreqs: []
+  catalog_page: 164
+
+MATN 405:
+  title: Methods of Applied Mathematics I
+  short_title: Applied Math I
+  credits: 3
+  department: MATN
+  offering: Upon Request
+  prereqs: [MATN 202]
+  coreqs: []
+  catalog_page: 165
+
+MCON 255:
+  title: Android Application Development
+  short_title: Android App Dev
+  credits: 3
+  department: MCON
+  offering: Annual
+  prereqs: [MCON 232]
+  coreqs: []
+  catalog_page: 115
+
+MCON 357:
+  title: Practicum in Software Development
+  short_title: Software Dev Practicum
+  credits: 3
+  department: MCON
+  offering: Annual
+  prereqs: [MCON 264]
+  coreqs: []
+  description: Team-based software engineering capstone practicum applying design, testing, and implementation skills.
+  catalog_page: 115
+
+MCON 452:
+  title: Internship in Computer Science
+  short_title: CS Internship
+  credits: 3
+  department: MCON
+  offering: Fall, Spring
+  prereqs: [MCON 357]
+  coreqs: []
+  description: Supervised practical internship in computer science or cybersecurity.
+  catalog_page: 173
+
+ISBN 610:
+  title: International Business (GSB)
+  short_title: Int'l Business (GSB)
+  credits: 3
+  department: ISBN
+  offering: Varies
+  prereqs: []
+  coreqs: []
+  description: Graduate School of Business course required for the International Business minor.
+  notes: "See gsb.touro.edu for current prerequisites."
+
+JSLN 451:
+  title: Talmud I (Intensive)
+  short_title: Talmud I
+  credits: 3
+  department: JSLN
+  offering: Fall
+  prereqs: []
+  coreqs: []
+  description: Tractate of the Talmud studied intensively with classical commentaries.
+  catalog_page: 155
+
+JSLN 452:
+  title: Talmud II (Intensive)
+  short_title: Talmud II
+  credits: 3
+  department: JSLN
+  offering: Spring
+  prereqs: [JSLN 451]
+  coreqs: []
+  catalog_page: 155
+
+JSLN 453:
+  title: Intensive Talmud I
+  short_title: Intensive Talmud I
+  credits: 3
+  department: JSLN
+  offering: Fall
+  prereqs: []
+  coreqs: []
+  catalog_page: 155
+
+JSLN 454:
+  title: Intensive Talmud II
+  short_title: Intensive Talmud II
+  credits: 3
+  department: JSLN
+  offering: Spring
+  prereqs: [JSLN 453]
+  coreqs: []
+  catalog_page: 155
+
+JSLN 493:
+  title: Advanced Topics in Jewish Law
+  short_title: Adv. Jewish Law
+  credits: 3
+  department: JSLN
+  offering: Annual
+  prereqs: [JSLN 451]
+  coreqs: []
+  catalog_page: 155
+
+POLN 202:
+  title: American Political Theory
+  short_title: Amer. Political Theory
+  credits: 3
+  department: POLN
+  offering: Annual
+  prereqs: [POLN 101]
+  coreqs: []
+  catalog_page: 176
+
+POLN 495H:
+  title: Senior Honors Thesis I
+  short_title: Honors Thesis I
+  credits: 3
+  department: POLN
+  offering: Fall
+  prereqs: [POLN 493]
+  coreqs: []
+  catalog_page: 178
+
+POLN 496H:
+  title: Senior Honors Thesis II
+  short_title: Honors Thesis II
+  credits: 3
+  department: POLN
+  offering: Spring
+  prereqs: [POLN 495H]
+  coreqs: []
+  catalog_page: 178
+
+PSYN 311:
+  title: Psycholinguistics
+  short_title: Psycholinguistics
+  credits: 3
+  department: PSYN
+  offering: Varies
+  prereqs: [PSYN 101]
+  coreqs: []
+  catalog_page: 123
+
+# Fix a couple of parsed prerequisite gaps from catalog prose
+EBAN 316:
+  title: Corporate and Partnership Tax
+  short_title: Corp & Partnership Tax
+  credits: 3
+  department: EBAN
+  offering: Spring
+  prereqs: [EBAN 314, EBAN 201]
+  coreqs: []
+  catalog_page: 136
+
+EBEN 204:
+  title: Money and Banking
+  short_title: Money and Banking
+  credits: 3
+  department: EBEN
+  offering: Annual
+  prereqs: [EBEN 101, EBEN 102]
+  coreqs: []
+  catalog_page: 136
+
+EBEN 211:
+  title: Intermediate Macroeconomics
+  short_title: Interm. Macroecon
+  credits: 3
+  department: EBEN
+  offering: Annual
+  prereqs: [EBEN 101, EBEN 102]
+  coreqs: []
+  catalog_page: 137
+
+EBEN 212:
+  title: Intermediate Microeconomics
+  short_title: Interm. Microecon
+  credits: 3
+  department: EBEN
+  offering: Annual
+  prereqs: [EBEN 101, EBEN 102]
+  coreqs: []
+  catalog_page: 137
+
+EBFN 210:
+  title: Investment Principles
+  short_title: Investment Principles
+  credits: 3
+  department: EBFN
+  offering: Annual
+  prereqs: [EBFN 101]
+  coreqs: []
+  catalog_page: 138
+
+EBFN 220:
+  title: Corporate Finance
+  short_title: Corporate Finance
+  credits: 3
+  department: EBFN
+  offering: Annual
+  prereqs: [EBFN 101, EBAN 101]
+  coreqs: []
+  catalog_page: 138
+
+EBMN 493:
+  title: Business Policy
+  short_title: Business Policy
+  credits: 3
+  department: EBMN
+  offering: Fall, Spring
+  prereqs: [EBFN 220, EBMN 213]
+  coreqs: []
+  catalog_page: 142
+
+EBAN 451:
+  title: Contemporary Issues in Accounting
+  short_title: Contemp. Issues Acct
+  credits: 4
+  department: EBAN
+  offering: Spring
+  prereqs: [EBAN 202, EBAN 301]
+  coreqs: []
+  catalog_page: 136
+
+HISN 141:
+  title: The Emergence of the U.S. I
+  short_title: Emergence of U.S. I
+  credits: 3
+  department: HISN
+  offering: Fall
+  prereqs: []
+  coreqs: []
+  catalog_page: 149
+
+HISN 142:
+  title: The Emergence of the U.S. II
+  short_title: Emergence of U.S. II
+  credits: 3
+  department: HISN
+  offering: Spring
+  prereqs: []
+  coreqs: []
+  catalog_page: 149
+
+HISN 255:
+  title: Survey of Jewish History I
+  short_title: Jewish History I
+  credits: 3
+  department: HISN
+  offering: Fall
+  prereqs: []
+  coreqs: []
+  catalog_page: 150
+
+HISN 256:
+  title: Survey of Jewish History II
+  short_title: Jewish History II
+  credits: 3
+  department: HISN
+  offering: Spring
+  prereqs: []
+  coreqs: []
+  catalog_page: 150
+
+HISN 493:
+  title: Advanced Topics in Social Sciences
+  short_title: Adv. Topics Soc. Sci
+  credits: 3
+  department: HISN
+  offering: Annual
+  prereqs: [HMHN 201, HMHN 202]
+  coreqs: []
+  catalog_page: 150
+
+JSLN 141:
+  title: Intro to Jewish Law - Daily Life
+  short_title: Jewish Law Daily Life
+  credits: 1.5
+  department: JSLN
+  offering: Varies
+  prereqs: []
+  coreqs: []
+  catalog_page: 154
+
+JSLN 142:
+  title: Intro to Jewish Law - Kashrut
+  short_title: Jewish Law Kashrut
+  credits: 1.5
+  department: JSLN
+  offering: Varies
+  prereqs: []
+  coreqs: []
+  catalog_page: 154
+
+JSLN 143:
+  title: Jewish Law - Kashrut (Adv.)
+  short_title: Adv. Kashrut
+  credits: 3
+  department: JSLN
+  offering: Varies
+  prereqs: []
+  coreqs: []
+  catalog_page: 154
+
+JSLN 201:
+  title: Jewish Law & Customs - Sabbath
+  short_title: Laws of Sabbath
+  credits: 3
+  department: JSLN
+  offering: Varies
+  prereqs: []
+  coreqs: []
+  catalog_page: 154
+
+JSLN 253:
+  title: Talmud (Intermediate)
+  short_title: Talmud (Interm.)
+  credits: 1.5
+  department: JSLN
+  offering: Varies
+  prereqs: []
+  coreqs: []
+  catalog_page: 155
+
+JSLN 291:
+  title: Talmud (Elective)
+  short_title: Talmud (Elective)
+  credits: 3
+  department: JSLN
+  offering: Varies
+  prereqs: []
+  coreqs: []
+  catalog_page: 155
+
+JSLN 393:
+  title: Talmud (Advanced)
+  short_title: Talmud (Adv.)
+  credits: 3
+  department: JSLN
+  offering: Varies
+  prereqs: []
+  coreqs: []
+  catalog_page: 155

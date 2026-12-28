@@ -1,0 +1,40 @@
+id: marketing-management-minor
+title: Marketing / Management Minor Requirements
+subtitle: and Prerequisite Structure
+degree_code: MKMG-MIN
+program_type: minor
+department: Business - Management
+total_credits: 24
+required_credits: 18
+residency_note: "At least 6 of 8 courses must be taken at Touro. Not open to business majors."
+source: "2025-2026 LCM Catalog (p. 100)"
+source_url: "https://lcm.touro.edu/academics/marketingmanagement/minor/"
+external_prereqs:
+  - MATN 111
+required:
+  - EBKN 101
+  - EBMN 101
+  - EBFN 101
+  - EBKN 204
+  - MATN 261
+  - label: "Macro or Micro Economics"
+    any_of: [EBEN 101, EBEN 102]
+electives:
+  - label: "Two electives chosen from (6 credits):"
+    count: 2
+    credits: 6
+    courses:
+      - EBKN 201
+      - EBKN 202
+      - EBKN 315
+      - EBKN 408
+      - EBMN 202
+      - EBMN 224
+      - EBMN 310
+      - EBMN 320
+footnotes:
+  - "EBEN 101/102 and MATN 261 may double-count toward the LAS Core."
+layout:
+  max_cols: 4
+  box_width: 140
+  box_height: 52

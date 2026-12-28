@@ -1,0 +1,36 @@
+id: finance-minor
+title: Finance Minor (for Non-Business Students)
+subtitle: and Prerequisite Structure
+degree_code: FIN-MIN
+program_type: minor
+department: Business - Finance
+total_credits: 18
+required_credits: 15
+residency_note: "Not open to business majors (business majors must take 4 additional finance courses)."
+source: "2025-2026 LCM Catalog (p. 100)"
+source_url: "https://lcm.touro.edu/academics/finance/minor/"
+required:
+  - EBAN 101
+  - EBFN 101
+  - EBFN 210
+  - EBFN 220
+  - label: "Macro or Micro Economics"
+    any_of: [EBEN 101, EBEN 102]
+electives:
+  - label: "One elective chosen from (3 credits):"
+    count: 1
+    credits: 3
+    courses:
+      - EBEN 204
+      - EBFN 310
+      - EBFN 321
+      - EBFN 338
+      - EBFN 410
+      - EBFN 437
+      - EBFN 440
+footnotes:
+  - "Any other Economics course approved by the Dean or Department Chair may substitute."
+layout:
+  max_cols: 3
+  box_width: 150
+  box_height: 54

@@ -1,0 +1,46 @@
+id: political-science-honors-ba
+title: Political Science Honors Requirements
+subtitle: and Prerequisite Structure
+degree_code: POLS-H-BA
+degree_type: BA
+program_type: honors
+department: Political Science
+total_credits: 36
+required_credits: 21
+grade_note: "Requires 3.5 cumulative GPA in Political Science courses; ≥21 credits in Honors ('H') sections."
+source: "2025-2026 LCM Catalog (p. 120)"
+required:
+  - POLN 101
+  - POLN 102
+  - POLN 103
+  - label: "Political Theory"
+    any_of: [POLN 201, POLN 202]
+  - POLN 493
+  - POLN 495H
+  - POLN 496H
+electives:
+  - label: "Five elective courses (15 credits, excl. POLN 485/486/487):"
+    count: 5
+    credits: 15
+    courses:
+      - POLN 204
+      - POLN 206
+      - POLN 212
+      - POLN 222
+      - POLN 231
+      - POLN 241
+      - POLN 246
+      - POLN 261
+      - POLN 301
+      - POLN 309
+      - POLN 310
+      - POLN 315
+      - POLN 318
+      - POLN 328
+      - POLN 335
+footnotes:
+  - "Honors sections are designated by the department on a semester-by-semester basis."
+layout:
+  max_cols: 4
+  box_width: 142
+  box_height: 52

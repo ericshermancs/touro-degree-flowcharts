@@ -1,0 +1,29 @@
+[project]
+name = "lcm-flowcharts"
+version = "0.1.0"
+description = "Queens College-style degree flowchart generator and interactive dashboard for Lander College for Men"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "jinja2>=3.1",
+    "playwright>=1.45",
+    "pydantic>=2.7",
+    "pypdf>=4.2",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lcm_flowcharts"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

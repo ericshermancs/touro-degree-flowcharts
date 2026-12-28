@@ -1,0 +1,54 @@
+id: cybersecurity-bs
+title: Cybersecurity & Network Administration Requirements
+subtitle: and Prerequisite Structure
+degree_code: CYBR-BS
+degree_type: BS
+program_type: major
+department: Computer Science
+total_credits: 55
+required_credits: 46
+residency_note: "Total B.S. degree: 120 credits (incl. core and general electives)."
+grade_note: "MCON 104 is a required prerequisite course (4 cr)."
+source: "2025-2026 LCM Catalog (p. 117)"
+external_prereqs: []
+required:
+  - MCON 104
+  - MCON 125
+  - MCON 141
+  - MCON 147
+  - MCON 156
+  - MCON 202
+  - MCON 223
+  - MCON 224
+  - MCON 228
+  - MCON 231
+  - MCON 234
+  - MCON 236
+  - MCON 245
+  - MCON 311
+  - MCON 321
+  - MCON 325
+  - MCON 353
+  - MCON 354
+  - MCON 355
+  - MCON 452
+electives:
+  - label: "Three additional electives chosen from (9 credits):"
+    count: 3
+    credits: 9
+    courses:
+      - MCON 232
+      - MCON 250
+      - MCON 260
+      - MCON 275
+      - MCON 315
+      - MCON 343
+      - MCON 356
+      - MCON 451
+      - MCON 462
+footnotes:
+  - "Any other course approved by the Department may substitute as an elective."
+layout:
+  max_cols: 7
+  box_width: 118
+  box_height: 44

@@ -1,0 +1,53 @@
+id: management-bs
+title: Management Departmental Requirements
+subtitle: and Prerequisite Structure
+degree_code: MGMT-BS
+degree_type: BS
+program_type: major
+department: Business - Management
+total_credits: 63
+required_credits: 54
+residency_note: "Total B.S. degree: 120 credits (incl. core and general electives)."
+source: "2025-2026 LCM Catalog (pp. 98-99)"
+external_prereqs:
+  - MATN 111
+  - MATN 120
+required:
+  - EBAN 101
+  - EBAN 102
+  - EBEN 101
+  - EBEN 102
+  - EBFN 101
+  - EBMN 101
+  - EBMN 213
+  - MATN 261
+  - MCON 140
+  - any_of: [MATN 240, MCON 148]
+  - EBFN 220
+  - EBKN 101
+  - EBKN 204
+  - EBMN 202
+  - label: "HR or Personnel Mgmt"
+    any_of: [EBMN 224, EBMN 229]
+  - EBMN 320
+  - EBMN 493
+electives:
+  - label: "Three electives chosen from (9 credits):"
+    count: 3
+    credits: 9
+    courses:
+      - EBAN 209
+      - EBEN 408
+      - EBMN 310
+      - EBMN 317
+      - EBMN 330
+      - EBMN 340
+      - EBMN 420
+      - EBMN 498
+      - PHIN 225
+footnotes:
+  - "Students may be exempted from MATN 120 without credit via placement exam."
+layout:
+  max_cols: 7
+  box_width: 118
+  box_height: 45

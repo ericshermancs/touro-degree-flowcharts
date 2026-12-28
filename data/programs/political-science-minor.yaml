@@ -1,0 +1,43 @@
+id: political-science-minor
+title: Political Science Minor Requirements
+subtitle: and Prerequisite Structure
+degree_code: POLS-MIN
+program_type: minor
+department: Political Science
+total_credits: 18
+required_credits: 9
+residency_note: "Total 6 three-credit courses (18 credits)."
+source: "2025-2026 LCM Catalog (pp. 119-120)"
+source_url: "https://lcm.touro.edu/academics/political-science/minor/"
+required:
+  - POLN 101
+  - label: "Core Subfield (choose 2 of 4)"
+    any_of: [POLN 102, POLN 103, POLN 201, POLN 202]
+electives:
+  - label: "Three additional Political Science electives (9 credits):"
+    count: 3
+    credits: 9
+    courses:
+      - POLN 102
+      - POLN 103
+      - POLN 201
+      - POLN 202
+      - POLN 204
+      - POLN 206
+      - POLN 212
+      - POLN 222
+      - POLN 231
+      - POLN 241
+      - POLN 246
+      - POLN 261
+      - POLN 301
+      - POLN 309
+      - POLN 310
+      - POLN 315
+footnotes:
+  - "May NOT include MATN 261 or POLN 485, 486, or 487."
+  - "Alternate option: POLN 102 + 103 + (201 or 202) + 2 electives (no POLN 101)."
+layout:
+  max_cols: 3
+  box_width: 158
+  box_height: 54

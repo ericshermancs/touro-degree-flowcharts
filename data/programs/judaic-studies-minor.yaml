@@ -1,0 +1,34 @@
+id: judaic-studies-minor
+title: Jewish Studies Minor Requirements
+subtitle: and Prerequisite Structure
+degree_code: JSTD-MIN
+program_type: minor
+department: Judaic Studies
+total_credits: 18
+required_credits: 18
+residency_note: "Gap-filled from lcm.touro.edu/academics/jewish-studies/ (LCM Beis Medrash track)."
+source: "lcm.touro.edu + 2025-2026 Catalog"
+source_url: "https://lcm.touro.edu/academics/jewish-studies/"
+required:
+  - JSLN 451
+  - JSLN 452
+  - JSLN 453
+  - JSLN 454
+  - JSLN 493
+electives:
+  - label: "Additional Jewish Law / Judaic Studies options (as approved):"
+    courses:
+      - JSLN 141
+      - JSLN 142
+      - JSLN 143
+      - JSLN 201
+      - JSLN 253
+      - JSLN 291
+      - JSLN 393
+footnotes:
+  - "Minimum of 15 credits of Intensive Talmud plus JSLN 493 (Advanced Topics in Jewish Law)."
+  - "Consult the Beis Medrash L'Talmud Menahel for tractate repetition credits."
+layout:
+  max_cols: 3
+  box_width: 152
+  box_height: 54

@@ -1,0 +1,39 @@
+id: biology-minor
+title: Biology Minor Requirements
+subtitle: and Prerequisite Structure
+degree_code: BIOL-MIN
+program_type: minor
+department: Biology
+total_credits: 26
+required_credits: 12
+residency_note: "4 of 7 courses must be taken at Touro University. Not open to Biology majors."
+source: "2025-2026 LCM Catalog (p. 93)"
+source_url: "https://lcm.touro.edu/academics/biology/minor/"
+external_prereqs:
+  - MATN 120
+required:
+  - BION 101
+  - BION 102
+  - CPCN 101
+electives:
+  - label: "Group I Electives (choose at least 1):"
+    courses:
+      - BION 222
+      - BION 223
+      - BION 303
+      - BION 304
+      - BION 351
+      - PSYN 351
+  - label: "Group II Electives (choose at least 1; 4 total electives, 12-16 cr):"
+    courses:
+      - BION 228
+      - BION 318
+      - BION 319
+      - BION 320
+      - BION 323
+footnotes:
+  - "Courses used for the minor may not be used to satisfy other University requirements."
+layout:
+  max_cols: 3
+  box_width: 150
+  box_height: 54

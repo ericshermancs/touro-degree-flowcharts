@@ -1,0 +1,53 @@
+id: cs-bs
+title: Computer Science Departmental Requirements
+subtitle: and Prerequisite Structure
+degree_code: CSCI-BS
+degree_type: BS
+program_type: major
+department: Computer Science
+total_credits: 56
+required_credits: 47
+residency_note: "Course requirements valid for 6 years from matriculation. Total B.S. degree: 120 credits."
+grade_note: "Follows ACM curriculum guidelines."
+source: "2025-2026 LCM Catalog (pp. 115-116)"
+external_prereqs:
+  - MATN 120
+required:
+  - MCON 104
+  - MCON 141
+  - MCON 152
+  - MCON 232
+  - MCON 241
+  - MCON 243
+  - MCON 251
+  - MCON 260
+  - MCON 264
+  - MCON 343
+  - MCON 357
+  - MCON 364
+  - MCON 368
+  - MCON 452
+  - MATN 121
+electives:
+  - label: "Three additional electives chosen from† (9 credits):"
+    count: 3
+    credits: 9
+    courses:
+      - MATN 231
+      - MCON 235
+      - MCON 245
+      - MCON 255
+      - MCON 267
+      - MCON 275
+      - MCON 312
+      - MCON 353
+      - MCON 358
+      - MCON 423
+      - MCON 451
+footnotes:
+  - "† Catalog major list cites MCON 234 for Numerical Methods; Course Descriptions list MCON 235."
+  - "Any other course approved by the Department may substitute as an elective."
+layout:
+  max_cols: 7
+  box_width: 122
+  box_height: 48

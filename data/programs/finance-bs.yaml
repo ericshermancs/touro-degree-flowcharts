@@ -1,0 +1,58 @@
+id: finance-bs
+title: Finance Departmental Requirements
+subtitle: and Prerequisite Structure
+degree_code: FIN-BS
+degree_type: BS
+program_type: major
+department: Business - Finance
+total_credits: 63
+required_credits: 54
+residency_note: "Total B.S. degree: 120 credits (incl. core and general electives)."
+source: "2025-2026 LCM Catalog (pp. 97-98)"
+external_prereqs:
+  - MATN 111
+  - MATN 120
+required:
+  - EBAN 101
+  - EBAN 102
+  - EBEN 101
+  - EBEN 102
+  - EBFN 101
+  - EBMN 101
+  - EBMN 213
+  - MATN 240
+  - MATN 261
+  - any_of: [MCON 140, MCON 148]
+  - EBFN 210
+  - EBFN 220
+  - EBFN 310
+  - EBFN 338
+  - EBFN 410
+  - EBKN 101
+  - EBMN 493
+electives:
+  - label: "Three electives chosen from† (9 credits):"
+    count: 3
+    credits: 9
+    courses:
+      - EBAN 209
+      - EBEN 204
+      - EBEN 408
+      - EBFN 321
+      - EBFN 437
+      - EBFN 440
+      - EBEN 211
+      - EBEN 212
+      - EBFN 341
+      - EBFN 342
+      - EBFN 498
+      - EBMN 420
+      - PHIN 225
+      - MCON 148
+footnotes:
+  - "† Choose 3 from the first 6 (EBAN 209–EBFN 440), OR 2 from the first 6 and 1 from the remaining list."
+  - "Students may be exempted from MATN 120 without credit via placement exam."
+layout:
+  max_cols: 7
+  box_width: 118
+  box_height: 45

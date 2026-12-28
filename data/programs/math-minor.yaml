@@ -1,0 +1,41 @@
+id: math-minor
+title: Mathematics Minor Requirements
+subtitle: and Prerequisite Structure
+degree_code: MATH-MIN
+program_type: minor
+department: Mathematics
+total_credits: 26
+required_credits: 14
+residency_note: "Gap-filled from lcm.touro.edu/academics/mathematics/."
+source: "lcm.touro.edu + 2025-2026 Catalog"
+source_url: "https://lcm.touro.edu/academics/mathematics/"
+external_prereqs:
+  - MATN 120
+required:
+  - MATN 121
+  - MATN 122
+  - MATN 201
+  - MATN 202
+electives:
+  - label: "Four electives chosen from (12 credits):"
+    count: 4
+    credits: 12
+    courses:
+      - MATN 211
+      - MATN 231
+      - MATN 232
+      - MATN 240
+      - MATN 261
+      - MATN 263
+      - MATN 331
+      - MATN 333
+      - MATN 334
+      - MATN 341
+      - MATN 351
+      - MATN 405
+footnotes:
+  - "Course list verified from LCM Mathematics minor webpage; prerequisites from Catalog PDF."
+layout:
+  max_cols: 4
+  box_width: 144
+  box_height: 54

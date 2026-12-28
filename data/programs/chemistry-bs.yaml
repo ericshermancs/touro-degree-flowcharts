@@ -1,0 +1,42 @@
+id: chemistry-bs
+title: Chemistry Departmental Requirements
+subtitle: and Prerequisite Structure
+degree_code: CHEM-BS
+degree_type: BS
+program_type: major
+department: Chemistry and Physics
+total_credits: 54
+required_credits: 51
+residency_note: "Plus 3 credits of an approved CPCN Chemistry elective."
+source: "2025-2026 LCM Catalog (p. 94)"
+external_prereqs:
+  - MATN 120
+required:
+  - CPCN 101
+  - CPCN 102
+  - CPCN 201
+  - CPCN 202
+  - CPCN 222
+  - CPCN 301
+  - CPCN 421
+  - CPCN 422
+  - CPCN 493
+  - CPPN 101
+  - CPPN 102
+  - MATN 121
+  - MATN 122
+  - MATN 201
+electives:
+  - label: "One approved Chemistry elective (3 credits):"
+    count: 1
+    credits: 3
+    courses:
+      - CPCN 311
+footnotes:
+  - "Any other Chemistry course approved by the department satisfies the 3-credit elective."
+layout:
+  max_cols: 4
+  box_width: 132
+  box_height: 48
+  tiers:
+    CPCN 493: 4

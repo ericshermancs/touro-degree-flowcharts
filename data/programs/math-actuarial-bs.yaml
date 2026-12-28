@@ -1,0 +1,48 @@
+id: math-actuarial-bs
+title: Mathematics / Actuarial Studies Requirements
+subtitle: and Prerequisite Structure
+degree_code: MATH-BS
+degree_type: BS
+program_type: major
+department: Mathematics
+total_credits: 41
+required_credits: 29
+grade_note: "Curriculum aligned with Society of Actuaries (SOA) exam preparation."
+source: "2025-2026 LCM Catalog (pp. 114-115)"
+external_prereqs:
+  - MATN 120
+required:
+  - MATN 121
+  - MATN 122
+  - MATN 201
+  - MATN 202
+  - MATN 231
+  - MATN 232
+  - MATN 493
+  - label: "Linear Alg. or Math Stat"
+    any_of: [MATN 211, MATN 335]
+  - label: "Prog / VBA / Finance"
+    any_of: [MCON 141, MATN 267, EBFN 101]
+electives:
+  - label: "Four electives chosen from (12 credits):"
+    count: 4
+    credits: 12
+    courses:
+      - MATN 240
+      - MATN 263
+      - MATN 266
+      - MATN 301
+      - MATN 302
+      - MATN 320
+      - MATN 331
+      - MATN 333
+      - MATN 334
+      - MATN 341
+      - MATN 351
+      - MATN 405
+footnotes:
+  - "Recommended business courses: EBAN 101, EBEN 101-102, EBFN 210, EBFN 220, EBFN 310, EBFN 410."
+layout:
+  max_cols: 4
+  box_width: 138
+  box_height: 52

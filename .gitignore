@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+sources/*.pdf
+output/
+dashboard/data.json
+dashboard/svg/
+dashboard/pdf/

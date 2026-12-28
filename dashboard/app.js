@@ -1,0 +1,290 @@
+(() => {
+  const STORAGE_KEY = "lcm_completed_courses_v1";
+  let DATA = null;
+  let currentProgram = null;
+  let selectedNodeId = null;
+  let activeFilter = "all";
+  let zoom = 1;
+  let completed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+  const $ = (id) => document.getElementById(id);
+
+  const saveCompleted = () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+  };
+
+  function shortTitle(t) {
+    return t.replace(" Departmental Requirements", "").replace(" Requirements", "");
+  }
+
+  function renderProgramList() {
+    const q = $("search-input").value.trim().toLowerCase();
+    const list = $("program-list");
+    list.innerHTML = "";
+
+    const groups = [
+      { key: "major", label: "Majors" },
+      { key: "honors", label: "Honors Tracks" },
+      { key: "minor", label: "Minors" },
+    ];
+
+    for (const g of groups) {
+      if (activeFilter !== "all" && activeFilter !== g.key) continue;
+      const items = DATA.programs.filter((p) => {
+        if (p.program_type !== g.key) return false;
+        if (!q) return true;
+        return (
+          p.title.toLowerCase().includes(q) ||
+          p.degree_code.toLowerCase().includes(q) ||
+          p.department.toLowerCase().includes(q)
+        );
+      });
+      if (!items.length) continue;
+
+      const label = document.createElement("div");
+      label.className = "group-label";
+      label.textContent = `${g.label} (${items.length})`;
+      list.appendChild(label);
+
+      for (const p of items) {
+        const btn = document.createElement("button");
+        btn.className = "prog-item" + (currentProgram?.id === p.id ? " active" : "");
+        btn.innerHTML = `
+          <div class="prog-item-top">
+            <span class="prog-name">${shortTitle(p.title)}</span>
+            <span class="prog-code">${p.degree_code}</span>
+          </div>
+          <div class="prog-meta">${p.department}${p.total_credits ? ` · ${p.total_credits} cr` : ""}</div>
+        `;
+        btn.addEventListener("click", () => selectProgram(p.id));
+        list.appendChild(btn);
+      }
+    }
+  }
+
+  function updateProgressBar() {
+    if (!currentProgram) return;
+    const reqSet = new Set(currentProgram.required_codes || []);
+    if (reqSet.size === 0) {
+      $("progress-wrap").hidden = true;
+      return;
+    }
+    const doneCount = [...reqSet].filter((c) => completed.has(c)).length;
+    const pct = Math.round((doneCount / reqSet.size) * 100);
+    $("progress-wrap").hidden = false;
+    $("progress-label").textContent = `Completed: ${doneCount} / ${reqSet.size} required courses (${pct}%)`;
+    $("progress-fill").style.width = `${pct}%`;
+  }
+
+  function applyInteractiveStyles() {
+    const svg = $("svg-stage").querySelector("svg");
+    if (!svg) return;
+    const on = $("color-mode-toggle").checked;
+    svg.classList.toggle("interactive-on", on);
+
+    const nodes = [...svg.querySelectorAll(".node")];
+    const edges = [...svg.querySelectorAll(".edge")];
+
+    nodes.forEach((n) => n.classList.remove("is-done", "is-selected", "is-prereq", "is-unlock", "is-coreq", "is-dimmed"));
+    edges.forEach((e) => e.classList.remove("is-prereq", "is-unlock", "is-coreq", "is-dimmed"));
+
+    if (!on) return;
+
+    // Mark completed courses
+    nodes.forEach((n) => {
+      const codes = (n.dataset.codes || "").split(",").filter(Boolean);
+      if (codes.some((c) => completed.has(c))) n.classList.add("is-done");
+    });
+
+    if (!selectedNodeId) return;
+
+    // Build adjacency from rendered edges
+    const parents = {};
+    const children = {};
+    const coreqs = {};
+    edges.forEach((e) => {
+      const s = e.dataset.src;
+      const d = e.dataset.dst;
+      if (e.classList.contains("edge-coreq")) {
+        (coreqs[s] ||= new Set()).add(d);
+        (coreqs[d] ||= new Set()).add(s);
+      } else {
+        (parents[d] ||= new Set()).add(s);
+        (children[s] ||= new Set()).add(d);
+      }
+    });
+
+    const walk = (start, map) => {
+      const seen = new Set();
+      const stack = [...(map[start] || [])];
+      while (stack.length) {
+        const cur = stack.pop();
+        if (seen.has(cur) || cur === start) continue;
+        seen.add(cur);
+        for (const nxt of map[cur] || []) stack.push(nxt);
+      }
+      return seen;
+    };
+
+    const up = walk(selectedNodeId, parents);
+    const down = walk(selectedNodeId, children);
+    const co = coreqs[selectedNodeId] || new Set();
+    const active = new Set([selectedNodeId, ...up, ...down, ...co]);
+
+    nodes.forEach((n) => {
+      const id = n.dataset.nodeId;
+      if (id === selectedNodeId) n.classList.add("is-selected");
+      else if (up.has(id)) n.classList.add("is-prereq");
+      else if (down.has(id)) n.classList.add("is-unlock");
+      else if (co.has(id)) n.classList.add("is-coreq");
+      else n.classList.add("is-dimmed");
+    });
+
+    edges.forEach((e) => {
+      const s = e.dataset.src;
+      const d = e.dataset.dst;
+      if ((s === selectedNodeId || up.has(s)) && (d === selectedNodeId || up.has(d)) && !e.classList.contains("edge-coreq")) {
+        e.classList.add("is-prereq");
+      } else if ((s === selectedNodeId || down.has(s)) && down.has(d) && !e.classList.contains("edge-coreq")) {
+        e.classList.add("is-unlock");
+      } else if (e.classList.contains("edge-coreq") && (s === selectedNodeId || d === selectedNodeId)) {
+        e.classList.add("is-coreq");
+      } else if (!active.has(s) || !active.has(d)) {
+        e.classList.add("is-dimmed");
+      }
+    });
+  }
+
+  function showCourseDetail(code) {
+    const c = DATA.courses[code];
+    if (!c) return;
+    $("detail-empty").hidden = true;
+    $("detail-content").hidden = false;
+    $("detail-code").textContent = c.code;
+    $("detail-offering").textContent = c.offering || "Varies";
+    $("detail-title").textContent = c.title;
+    $("detail-credits").textContent = `${c.credits} credit${c.credits === 1 ? "" : "s"} · ${c.department}${c.catalog_page ? ` · Catalog p.${c.catalog_page}` : ""}`;
+    $("detail-desc").textContent = c.description || "No description available.";
+    $("detail-prereqs").textContent = c.prereq_raw || (c.prereq_codes.length ? c.prereq_codes.join(", ") : "None");
+    $("detail-coreqs").textContent = c.coreq_raw || (c.coreq_codes.length ? c.coreq_codes.join(", ") : "None");
+
+    const cb = $("detail-completed");
+    cb.checked = completed.has(code);
+    cb.onchange = () => {
+      if (cb.checked) completed.add(code);
+      else completed.delete(code);
+      saveCompleted();
+      updateProgressBar();
+      applyInteractiveStyles();
+    };
+
+    const wrap = $("detail-programs");
+    wrap.innerHTML = "";
+    const progs = c.programs || [];
+    $("detail-programs-wrap").hidden = progs.length === 0;
+    for (const pr of progs) {
+      const chip = document.createElement("button");
+      chip.className = "chip";
+      chip.textContent = `${pr.degree_code} (${pr.role})`;
+      chip.onclick = () => selectProgram(pr.id);
+      wrap.appendChild(chip);
+    }
+  }
+
+  async function selectProgram(id) {
+    const prog = DATA.programs.find((p) => p.id === id);
+    if (!prog) return;
+    currentProgram = prog;
+    selectedNodeId = null;
+    location.hash = id;
+
+    $("current-code").textContent = prog.degree_code;
+    $("current-title").textContent = shortTitle(prog.title);
+    $("download-svg").href = prog.svg_url;
+    $("download-svg").download = `${prog.id}.svg`;
+    $("download-pdf").href = prog.pdf_url || "#";
+    $("download-pdf").style.display = prog.pdf_url ? "" : "none";
+
+    $("detail-empty").hidden = false;
+    $("detail-content").hidden = true;
+
+    renderProgramList();
+    updateProgressBar();
+
+    const stage = $("svg-stage");
+    stage.innerHTML = `<div class="loading">Loading flowchart…</div>`;
+    const resp = await fetch(prog.svg_url);
+    const svgText = await resp.text();
+    stage.innerHTML = svgText;
+
+    const svg = stage.querySelector("svg");
+    if (svg) {
+      svg.style.transform = `scale(${zoom})`;
+      svg.querySelectorAll(".node").forEach((n) => {
+        n.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const nid = n.dataset.nodeId;
+          selectedNodeId = selectedNodeId === nid ? null : nid;
+          const codes = (n.dataset.codes || "").split(",").filter(Boolean);
+          if (selectedNodeId && codes.length) showCourseDetail(codes[0]);
+          else {
+            $("detail-empty").hidden = false;
+            $("detail-content").hidden = true;
+          }
+          applyInteractiveStyles();
+        });
+      });
+      svg.addEventListener("click", () => {
+        selectedNodeId = null;
+        applyInteractiveStyles();
+      });
+    }
+    applyInteractiveStyles();
+  }
+
+  function setZoom(val) {
+    zoom = Math.max(0.5, Math.min(2.2, Math.round(val * 100) / 100));
+    const svg = $("svg-stage").querySelector("svg");
+    if (svg) svg.style.transform = `scale(${zoom})`;
+    $("zoom-reset").textContent = `${Math.round(zoom * 100)}%`;
+  }
+
+  async function init() {
+    const resp = await fetch("data.json");
+    DATA = await resp.json();
+    $("meta-summary").textContent = `${DATA.meta.school ? DATA.meta.school + " · " : ""}${DATA.meta.program_count} programs · ${DATA.meta.course_count} courses`;
+
+    if (DATA.meta.booklet_url) {
+      $("booklet-link").href = DATA.meta.booklet_url;
+      $("booklet-link").hidden = false;
+    }
+
+    $("search-input").addEventListener("input", renderProgramList);
+    document.querySelectorAll(".tab").forEach((t) => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+        t.classList.add("active");
+        activeFilter = t.dataset.filter;
+        renderProgramList();
+      });
+    });
+
+    $("color-mode-toggle").addEventListener("change", applyInteractiveStyles);
+    $("zoom-in").addEventListener("click", () => setZoom(zoom + 0.15));
+    $("zoom-out").addEventListener("click", () => setZoom(zoom - 0.15));
+    $("zoom-reset").addEventListener("click", () => setZoom(1));
+    $("clear-progress").addEventListener("click", () => {
+      completed.clear();
+      saveCompleted();
+      updateProgressBar();
+      applyInteractiveStyles();
+    });
+
+    const hashId = location.hash.replace("#", "");
+    const initial = DATA.programs.find((p) => p.id === hashId) || DATA.programs.find((p) => p.id === "cs-bs") || DATA.programs[0];
+    if (initial) await selectProgram(initial.id);
+    else renderProgramList();
+  }
+
+  init();
+})();

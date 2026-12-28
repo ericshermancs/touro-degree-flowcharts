@@ -1,0 +1,44 @@
+id: political-science-ba
+title: Political Science Departmental Requirements
+subtitle: and Prerequisite Structure
+degree_code: POLS-BA
+degree_type: BA
+program_type: major
+department: Political Science
+total_credits: 30
+required_credits: 15
+residency_note: "Internships do not count toward the 30-credit major requirement (max 6 cr for graduation)."
+source: "2025-2026 LCM Catalog (p. 119)"
+required:
+  - POLN 101
+  - POLN 102
+  - POLN 103
+  - label: "Political Theory"
+    any_of: [POLN 201, POLN 202]
+  - POLN 493
+electives:
+  - label: "Five Political Science electives (15 credits):"
+    count: 5
+    credits: 15
+    courses:
+      - POLN 204
+      - POLN 206
+      - POLN 212
+      - POLN 222
+      - POLN 231
+      - POLN 241
+      - POLN 246
+      - POLN 261
+      - POLN 301
+      - POLN 309
+      - POLN 310
+      - POLN 315
+      - POLN 318
+      - POLN 328
+      - POLN 335
+footnotes:
+  - "Consult the Department Chair for approved electives and appropriate Statistics credit."
+layout:
+  max_cols: 4
+  box_width: 146
+  box_height: 54

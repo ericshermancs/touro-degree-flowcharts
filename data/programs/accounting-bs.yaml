@@ -1,0 +1,67 @@
+id: accounting-bs
+title: Accounting Departmental Requirements (CPA Track)
+subtitle: and Prerequisite Structure
+degree_code: ACCT-BS
+degree_type: BS
+program_type: major
+department: Business - Accounting
+total_credits: 70
+required_credits: 67
+grade_note: "CPA track requires 3.0 Accounting GPA, 2.5 overall GPA, and B- on screening exam."
+residency_note: "Total B.S.: 120 cr (≥60 Liberal Arts). NYS CPA licensure requires 150 total credits."
+source: "2025-2026 LCM Catalog (p. 95)"
+external_prereqs:
+  - MATN 111
+required:
+  - MATN 120
+  - EBAN 101
+  - EBAN 102
+  - EBEN 101
+  - EBEN 102
+  - EBFN 101
+  - EBMN 101
+  - EBMN 213
+  - MATN 261
+  - MCON 140
+  - MCON 148
+  - EBAN 201
+  - EBAN 202
+  - EBAN 213
+  - EBAN 301
+  - EBAN 302
+  - EBAN 308
+  - EBAN 314
+  - EBAN 316
+  - EBAN 451
+  - EBFN 220
+  - EBMN 214
+electives:
+  - label: "One elective chosen from (3 credits):"
+    count: 1
+    credits: 3
+    courses:
+      - EBAN 209
+      - EBAN 214
+      - EBAN 498
+      - EBKN 101
+      - PHIN 225
+      - EBMN 317
+footnotes:
+  - "Students may be exempted from MATN 120 (Pre-Calculus) without credit via placement exam."
+  - "Any other Accounting or Business course approved by Chair/Dean may substitute."
+layout:
+  max_cols: 7
+  box_width: 118
+  box_height: 44
+  tiers:
+    MCON 148: 3
+    EBAN 213: 4
+    EBAN 302: 4
+    EBAN 201: 4
+    EBAN 314: 4
+    EBMN 214: 4
+    EBAN 202: 5
+    EBAN 316: 5
+    EBAN 301: 6
+    EBAN 308: 6
+    EBAN 451: 7

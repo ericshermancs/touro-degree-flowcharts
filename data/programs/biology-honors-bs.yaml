@@ -1,0 +1,54 @@
+id: biology-honors-bs
+title: Biology Honors Track Requirements
+subtitle: and Prerequisite Structure
+degree_code: BIOL-H-BS
+degree_type: BS
+program_type: honors
+department: Biology
+total_credits: 56
+required_credits: 38
+grade_note: "Minimum GPA of 3.3 required for the Biology Honors Track."
+residency_note: "Electives must include at least one laboratory course."
+source: "2025-2026 LCM Catalog (pp. 92-93)"
+external_prereqs:
+  - MATN 120
+required:
+  - BION 101
+  - BION 102
+  - CPCN 101
+  - CPCN 102
+  - CPCN 201
+  - CPCN 202
+  - CPPN 101
+  - CPPN 102
+  - BION 493
+  - BION 494
+electives:
+  - label: "18 credits of Biology electives (incl. ≥1 lab course):"
+    credits: 18
+    courses:
+      - BION 202
+      - BION 222
+      - BION 223
+      - BION 228
+      - BION 250
+      - BION 302
+      - BION 303
+      - BION 304
+      - BION 306
+      - BION 307
+      - BION 318
+      - BION 319
+      - BION 320
+      - BION 321
+      - BION 323
+      - BION 351
+      - BION 400
+      - CPCN 311
+      - PSYN 351
+footnotes:
+  - "Requires suitable laboratory arrangement and Departmental permission for BION 494."
+layout:
+  max_cols: 4
+  box_width: 136
+  box_height: 50

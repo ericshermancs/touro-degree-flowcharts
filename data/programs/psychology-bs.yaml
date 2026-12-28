@@ -1,0 +1,48 @@
+id: psychology-bs
+title: Psychology Departmental Requirements
+subtitle: and Prerequisite Structure
+degree_code: PSYC-BS
+degree_type: BS
+program_type: major
+department: Psychology
+total_credits: 34
+required_credits: 22
+residency_note: "Total B.S. degree: 120 credits (incl. core and general electives)."
+source: "2025-2026 LCM Catalog (p. 121)"
+external_prereqs:
+  - MATN 111
+required:
+  - MATN 261
+  - PSYN 101
+  - PSYN 201
+  - PSYN 301
+  - PSYN 301L
+  - PSYN 335
+  - PSYN 351
+  - PSYN 493
+electives:
+  - label: "Four Psychology electives (12 credits):"
+    count: 4
+    credits: 12
+    courses:
+      - PSYN 102
+      - PSYN 209
+      - PSYN 216
+      - PSYN 217
+      - PSYN 230
+      - PSYN 309
+      - PSYN 310
+      - PSYN 311
+      - PSYN 312
+      - PSYN 320
+      - PSYN 332
+      - PSYN 340
+      - PSYN 351L
+      - PSYN 365
+      - PSYN 401
+footnotes:
+  - "May include one relevant approved course from outside the Psychology Department."
+layout:
+  max_cols: 4
+  box_width: 140
+  box_height: 52

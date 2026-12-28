@@ -1,0 +1,53 @@
+id: mgmt-accounting-bs
+title: Business Management — Accounting Concentration
+subtitle: and Prerequisite Structure
+degree_code: MGMT-ACC-BS
+degree_type: BS
+program_type: major
+department: Business - Accounting
+total_credits: 63
+required_credits: 57
+grade_note: "For managerial accountants (non-CPA preparatory track)."
+residency_note: "Total B.S. degree: 120 credits (incl. core and general electives)."
+source: "2025-2026 LCM Catalog (pp. 95-96)"
+external_prereqs:
+  - MATN 111
+  - MATN 120
+required:
+  - EBAN 101
+  - EBAN 102
+  - EBEN 101
+  - EBEN 102
+  - EBFN 101
+  - EBMN 101
+  - EBMN 213
+  - MATN 261
+  - any_of: [MCON 140, MATN 240]
+  - MCON 148
+  - EBAN 201
+  - EBAN 202
+  - EBAN 213
+  - EBAN 314
+  - EBAN 316
+  - EBFN 220
+  - EBMN 214
+  - EBMN 493
+electives:
+  - label: "Two electives chosen from (6 credits):"
+    count: 2
+    credits: 6
+    courses:
+      - EBAN 209
+      - EBAN 214
+      - EBAN 302
+      - EBAN 498
+      - EBKN 101
+      - PHIN 225
+      - EBMN 317
+      - EBMN 330
+footnotes:
+  - "Students may be exempted from MATN 120 (Pre-Calculus) without credit via placement exam."
+layout:
+  max_cols: 7
+  box_width: 118
+  box_height: 45

@@ -1,0 +1,41 @@
+id: psychology-minor
+title: Psychology Minor Requirements
+subtitle: and Prerequisite Structure
+degree_code: PSYC-MIN
+program_type: minor
+department: Psychology
+total_credits: 18
+required_credits: 6
+residency_note: "Gap-filled from lcm.touro.edu/academics/psychology/minor/."
+source: "lcm.touro.edu + 2025-2026 Catalog"
+source_url: "https://lcm.touro.edu/academics/psychology/minor/"
+external_prereqs:
+  - MATN 261
+required:
+  - PSYN 101
+  - label: "Bio Psych or Experimental"
+    any_of: [PSYN 351, PSYN 301]
+electives:
+  - label: "Four electives chosen from (12 credits):"
+    count: 4
+    credits: 12
+    courses:
+      - PSYN 102
+      - PSYN 201
+      - PSYN 209
+      - PSYN 216
+      - PSYN 217
+      - PSYN 230
+      - PSYN 310
+      - PSYN 312
+      - PSYN 320
+      - PSYN 332
+      - PSYN 335
+      - PSYN 340
+      - PSYN 365
+footnotes:
+  - "PSYN 301 requires PSYN 101 and MATN 261; PSYN 351 requires PSYN 101 or BION 101."
+layout:
+  max_cols: 3
+  box_width: 158
+  box_height: 54

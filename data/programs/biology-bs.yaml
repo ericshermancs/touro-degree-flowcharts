@@ -1,0 +1,60 @@
+id: biology-bs
+title: Biology Departmental Requirements
+subtitle: and Prerequisite Structure
+degree_code: BIOL-BS
+degree_type: BS
+program_type: major
+department: Biology
+total_credits: 45
+required_credits: 27
+residency_note: "Electives must include at least one laboratory course."
+grade_note: "Required core includes BION 101-102, CPCN 101-102, BION 493, plus 2 of 4 Chem/Phys courses."
+source: "2025-2026 LCM Catalog (p. 92)"
+external_prereqs:
+  - MATN 120
+cognate_groups:
+  - title: "Two of the following (8 cr):"
+    options:
+      - "CPCN 201 & CPCN 202 (Organic Chem I-II)"
+      - "CPPN 101 & CPPN 102 (General Physics I-II)"
+required:
+  - BION 101
+  - BION 102
+  - CPCN 101
+  - CPCN 102
+  - BION 493
+electives:
+  - label: "18 credits of Biology electives (incl. ≥1 lab course):"
+    credits: 18
+    courses:
+      - BION 202
+      - BION 222
+      - BION 223
+      - BION 225
+      - BION 228
+      - BION 250
+      - BION 302
+      - BION 303
+      - BION 304
+      - BION 306
+      - BION 307
+      - BION 308
+      - BION 310
+      - BION 318
+      - BION 319
+      - BION 320
+      - BION 321
+      - BION 323
+      - BION 351
+      - BION 355
+      - BION 400
+      - BION 420
+      - BION 494
+      - CPCN 311
+      - PSYN 351
+footnotes:
+  - "PSYN 351L (1 cr) and any other department-approved course may also count as electives."
+layout:
+  max_cols: 4
+  box_width: 144
+  box_height: 54

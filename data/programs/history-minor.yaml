@@ -1,0 +1,44 @@
+id: history-minor
+title: History Minor Requirements
+subtitle: and Prerequisite Structure
+degree_code: HIST-MIN
+program_type: minor
+department: History
+total_credits: 15
+required_credits: 6
+residency_note: "At least 4 of 5 electives must be taken at Touro University."
+grade_note: "15 credits above the Humanities-History core; at least one course each at 200, 300, and 400 level."
+source: "2025-2026 LCM Catalog (pp. 106-107)"
+source_url: "https://lcm.touro.edu/academics/history/"
+required:
+  - HMHN 201
+  - HMHN 202
+  - HISN 493
+electives:
+  - label: "History Electives (choose across U.S., Jewish, and World History):"
+    count: 4
+    credits: 12
+    courses:
+      - HISN 141
+      - HISN 142
+      - HISN 242
+      - HISN 251
+      - HISN 255
+      - HISN 256
+      - HISN 261
+      - HISN 262
+      - HISN 271
+      - HISN 305
+      - HISN 312
+      - HISN 331
+      - HISN 334
+      - HISN 335
+      - HISN 342
+      - HISN 363
+      - HISN 382
+footnotes:
+  - "HMHN 201/202 are equivalent to HISN 220/221."
+layout:
+  max_cols: 3
+  box_width: 152
+  box_height: 54

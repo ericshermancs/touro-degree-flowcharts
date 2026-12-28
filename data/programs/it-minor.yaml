@@ -1,0 +1,33 @@
+id: it-minor
+title: Information Technology Minor Requirements
+subtitle: and Prerequisite Structure
+degree_code: IT-MIN
+program_type: minor
+department: Computer Science
+total_credits: 15
+required_credits: 9
+residency_note: "Not open to Computer Science or MIS majors."
+source: "2025-2026 LCM Catalog (p. 117)"
+required:
+  - MCON 104
+  - MCON 148
+  - MCON 256
+electives:
+  - label: "Two electives chosen from (6 credits):"
+    count: 2
+    credits: 6
+    courses:
+      - MCON 141
+      - MCON 156
+      - MCON 232
+      - MCON 245
+      - MCON 255
+      - MCON 275
+      - MCON 353
+footnotes:
+  - "Designed for Business majors (Accounting, Econ, Finance, Mgmt/Mktg) and other non-CS majors."
+  - "Note: MCON 148 lists prerequisites MCON 140 and EBAN 102 in the catalog."
+layout:
+  max_cols: 3
+  box_width: 150
+  box_height: 54

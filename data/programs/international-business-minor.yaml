@@ -1,0 +1,33 @@
+id: international-business-minor
+title: International Business Minor Requirements
+subtitle: and Prerequisite Structure
+degree_code: INTB-MIN
+program_type: minor
+department: Business - Management
+total_credits: 18
+required_credits: 12
+residency_note: "At least 4 of 6 courses must be taken at Touro. Intended for Business majors."
+source: "2025-2026 LCM Catalog (pp. 100-101)"
+required:
+  - EBFN 101
+  - EBEN 408
+  - ISBN 610
+  - label: "Global Context Course"
+    any_of: [HISN 334, HISN 363, POLN 103, POLN 222]
+electives:
+  - label: "Two electives chosen from (6 credits):"
+    count: 2
+    credits: 6
+    courses:
+      - EBEN 311
+      - EBFN 338
+      - EBFN 437
+      - EBKN 340
+      - EBMN 310
+footnotes:
+  - "ISBN 610 is a Graduate School of Business (GSB) course."
+  - "Except EBFN 101, courses may NOT double-count toward other major/core requirements."
+layout:
+  max_cols: 4
+  box_width: 146
+  box_height: 54
