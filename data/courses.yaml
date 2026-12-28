@@ -7243,6 +7243,17 @@ POLN 318:
     - permission of instructor
   short_title: Scandals and Accountability
   title: Scandals and Accountability
+POLN 328:
+  catalog_page: 177
+  coreqs: []
+  credits: 3
+  department: POLN
+  description: Cross-listed as POLN 328/PSYN 328. Interrelationship between psychology and politics including
+    decision-making, leadership, and authority.
+  offering: Annual
+  prereqs: []
+  short_title: Psychology & Politics
+  title: Psychology and Politics
 POLN 341:
   catalog_page: 177
   coreq_raw: ''

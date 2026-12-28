@@ -21,21 +21,21 @@ electives:
     count: 5
     credits: 15
     courses:
-      - POLN 204
-      - POLN 206
+      - POLN 207
+      - POLN 226
       - POLN 212
       - POLN 222
       - POLN 231
       - POLN 241
       - POLN 246
       - POLN 261
-      - POLN 301
+      - POLN 303
       - POLN 309
       - POLN 310
-      - POLN 315
+      - POLN 305
       - POLN 318
       - POLN 328
-      - POLN 335
+      - POLN 341
 footnotes:
   - "Consult the Department Chair for approved electives and appropriate Statistics credit."
 layout:

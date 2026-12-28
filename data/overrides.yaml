@@ -346,6 +346,17 @@ POLN 202:
   coreqs: []
   catalog_page: 176
 
+POLN 328:
+  title: Psychology and Politics
+  short_title: Psychology & Politics
+  credits: 3
+  department: POLN
+  offering: Annual
+  prereqs: []
+  coreqs: []
+  description: Cross-listed as POLN 328/PSYN 328. Interrelationship between psychology and politics including decision-making, leadership, and authority.
+  catalog_page: 177
+
 POLN 495H:
   title: Senior Honors Thesis I
   short_title: Honors Thesis I
