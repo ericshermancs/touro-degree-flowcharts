@@ -414,17 +414,42 @@ def build_program_graph(program: Program, courses: dict[str, Course]) -> Program
 
             tiers[i].sort(key=b_next)
 
-        # Adjacent-swap pass to strictly minimize squared horizontal wire length
+        # Adjacent-swap pass to minimize edge crossings, keep coreqs adjacent,
+        # and minimize squared horizontal wire length.
         for i in range(len(tiers)):
             row = tiers[i]
             if len(row) < 2:
                 continue
-            for _swap_pass in range(8):
+
+            def _count_crossings(row_a: list[str], row_b: list[str]) -> int:
+                pos_a = {nid: idx for idx, nid in enumerate(row_a)}
+                pos_b = {nid: idx for idx, nid in enumerate(row_b)}
+                # Collect edges strictly from row_a down to row_b
+                pairs: list[tuple[int, int]] = []
+                for u in row_a:
+                    for v in out_edges.get(u, ()):
+                        if v in pos_b:
+                            pairs.append((pos_a[u], pos_b[v]))
+                cross = 0
+                for p1 in range(len(pairs)):
+                    u1, v1 = pairs[p1]
+                    for p2 in range(p1 + 1, len(pairs)):
+                        u2, v2 = pairs[p2]
+                        if (u1 < u2 and v1 > v2) or (u1 > u2 and v1 < v2):
+                            cross += 1
+                return cross
+
+            for _swap_pass in range(10):
                 improved = False
                 for j in range(len(row) - 1):
                     def _row_cost(cur_row: list[str]) -> float:
                         pos_in_row = {nid: idx / max(1, len(cur_row) - 1) for idx, nid in enumerate(cur_row)}
                         total = 0.0
+                        # Heavy penalty for true edge crossings with adjacent tiers
+                        if i > 0:
+                            total += 3.5 * _count_crossings(tiers[i - 1], cur_row)
+                        if i < len(tiers) - 1:
+                            total += 3.5 * _count_crossings(cur_row, tiers[i + 1])
                         for nid in cur_row:
                             p = pos_in_row[nid]
                             for pr in in_edges.get(nid, ()):
