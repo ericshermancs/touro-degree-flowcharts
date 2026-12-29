@@ -324,9 +324,9 @@
         const delta = startY - ev.clientY; // positive = drag up (taller)
         const vh = window.innerHeight;
         const nextH = startH + delta;
-        if (nextH < 180) {
-          drawer.style.height = "180px";
-          drawer.style.transform = `translateY(${Math.max(0, 180 - nextH)}px)`;
+        if (nextH < 96) {
+          drawer.style.height = "96px";
+          drawer.style.transform = `translateY(${Math.max(0, 96 - nextH)}px)`;
         } else {
           drawer.style.transform = "";
           drawer.style.height = `${Math.min(vh * 0.9, nextH)}px`;
@@ -341,12 +341,13 @@
         const finalH = startH + delta;
         const vh = window.innerHeight;
         drawer.style.transform = "";
-        if (delta < -110 || finalH < vh * 0.22) {
+        // Only dismiss when dragged almost all the way to the bottom edge
+        if (finalH < 72) {
           selectedNodeId = null;
           setDetailOpen(false);
           applyInteractiveStyles();
         } else {
-          drawer.style.height = `${Math.max(vh * 0.28, Math.min(vh * 0.9, finalH))}px`;
+          drawer.style.height = `${Math.max(96, Math.min(vh * 0.9, finalH))}px`;
         }
       };
 
