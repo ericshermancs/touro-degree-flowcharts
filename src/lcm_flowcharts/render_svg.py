@@ -456,6 +456,8 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
         right_y += cog_h + 6
 
     # Position external prereq boxes in the upper center/right area (wrapping rows if >3)
+    # Sort so prerequisite roots (e.g. MATN 111) sit left of their dependents (e.g. MATN 120)
+    ext_nodes.sort(key=lambda n: n.id)
     ext_bottom_y = meta_start_y
     if ext_nodes:
         max_area_w = (PAGE_W - MARGIN_R - 270 - MARGIN_L - 220) if has_cog else (CONTENT_W - 250)

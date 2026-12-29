@@ -216,8 +216,6 @@ def build_program_graph(program: Program, courses: dict[str, Course]) -> Program
             pg.edges.append(GraphEdge(src=src_id, dst=dst_id, kind=kind))
 
     for node_id, node in list(pg.nodes.items()):
-        if node.kind == "external":
-            continue
         for c in node.codes:
             course = courses.get(c)
             if not course:
