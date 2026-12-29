@@ -240,8 +240,7 @@ def _edge_path(
     # gutter, and open horizontal gaps between boxes on intermediate tiers.
     inter = [
         n for n in obstacles
-        if n.kind != "external"
-        and n.tier != src.tier
+        if n.tier != src.tier
         and n.tier != dst.tier
         and min(src.y + src.h, dst.y) < n.y + n.h
         and max(src.y, dst.y) > n.y
