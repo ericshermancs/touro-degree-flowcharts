@@ -240,7 +240,11 @@ def _edge_path(
     # gutter, and open horizontal gaps between boxes on intermediate tiers.
     inter = [
         n for n in obstacles
-        if n.kind != "external" and min(src.y + src.h, dst.y) < n.y + n.h and max(src.y, dst.y) > n.y
+        if n.kind != "external"
+        and n.tier != src.tier
+        and n.tier != dst.tier
+        and min(src.y + src.h, dst.y) < n.y + n.h
+        and max(src.y, dst.y) > n.y
     ]
     min_x = min((n.x for n in all_nodes.values() if n.kind != "external"), default=MARGIN_L + 92)
     max_x = max((n.x + n.w for n in all_nodes.values() if n.kind != "external"), default=PAGE_W - MARGIN_R)
@@ -264,10 +268,10 @@ def _edge_path(
             gap_l = row_boxes[i].x + row_boxes[i].w
             gap_r = row_boxes[i + 1].x
             gap_w = gap_r - gap_l
-            if gap_w >= 12:
-                # Generate sub-lanes spaced 7px apart inside the clear gap
-                inner_l = gap_l + 6.0
-                inner_r = gap_r - 6.0
+            if gap_w >= 8:
+                # Generate sub-lanes inside the clear gap (tight 7-col gaps get center lane)
+                inner_l = gap_l + 4.0
+                inner_r = gap_r - 4.0
                 if inner_r <= inner_l:
                     cand_xs.append((gap_l + gap_r) / 2)
                 else:
@@ -324,7 +328,7 @@ def _edge_path(
         if yl >= ye:
             yl, ye = mid_gap - 4.0, mid_gap + 4.0
         pts = [(sx, sy), (sx, yl), (cx, yl), (cx, ye), (dx, ye), (dx, dy)]
-        if _poly_hits_any(pts, obstacles, pad=3.0):
+        if _poly_hits_any(pts, obstacles, pad=2.0):
             continue
         length = sum(
             ((pts[i + 1][0] - pts[i][0]) ** 2 + (pts[i + 1][1] - pts[i][1]) ** 2) ** 0.5
