@@ -165,7 +165,10 @@
 
   const setDetailOpen = (open) => {
     const dd = $("detail-drawer");
-    if (dd) dd.classList.toggle("is-open", open);
+    if (!dd) return;
+    dd.classList.toggle("is-open", open);
+    dd.style.transform = "";
+    if (!open) dd.style.height = "";
   };
 
   function showCourseDetail(code) {
@@ -295,6 +298,80 @@
       setDetailOpen(false);
       applyInteractiveStyles();
     });
+
+    // Mobile drag handle: drag up to expand, down to shrink; dismiss only when
+    // the "Mark course as completed" button drops below the viewport OR on a fast downward flick.
+    const handle = $("detail-handle");
+    const drawer = $("detail-drawer");
+    if (handle && drawer) {
+      let dragging = false;
+      let startY = 0;
+      let startH = 0;
+      let lastY = 0;
+      let prevY = 0;
+      let prevT = 0;
+      let velocityY = 0; // positive = moving downward (px/ms)
+
+      handle.addEventListener("pointerdown", (ev) => {
+        if (!drawer.classList.contains("is-open")) return;
+        dragging = true;
+        startY = ev.clientY;
+        lastY = ev.clientY;
+        prevY = ev.clientY;
+        prevT = performance.now();
+        velocityY = 0;
+        startH = drawer.getBoundingClientRect().height;
+        drawer.classList.add("is-dragging");
+        handle.setPointerCapture(ev.pointerId);
+      });
+
+      handle.addEventListener("pointermove", (ev) => {
+        if (!dragging) return;
+        const now = performance.now();
+        const dt = now - prevT;
+        if (dt > 0) {
+          // Smooth instantaneous downward velocity (px/ms)
+          const instV = (ev.clientY - prevY) / dt;
+          velocityY = velocityY * 0.4 + instV * 0.6;
+          prevY = ev.clientY;
+          prevT = now;
+        }
+        lastY = ev.clientY;
+        const delta = startY - ev.clientY; // positive = drag up (taller)
+        const vh = window.innerHeight;
+        const nextH = startH + delta;
+        if (nextH < 96) {
+          drawer.style.height = "96px";
+          drawer.style.transform = `translateY(${Math.max(0, 96 - nextH)}px)`;
+        } else {
+          drawer.style.transform = "";
+          drawer.style.height = `${Math.min(vh * 0.9, nextH)}px`;
+        }
+      });
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        drawer.classList.remove("is-dragging");
+        const delta = startY - lastY;
+        const finalH = startH + delta;
+        const vh = window.innerHeight;
+        const completeBtn = drawer.querySelector(".complete-toggle");
+        const btnBelowScreen = completeBtn ? completeBtn.getBoundingClientRect().top >= vh : finalH < 72;
+        const fastSwipeDown = delta < -25 && velocityY > 0.75;
+        drawer.style.transform = "";
+        if (btnBelowScreen || fastSwipeDown) {
+          selectedNodeId = null;
+          setDetailOpen(false);
+          applyInteractiveStyles();
+        } else {
+          drawer.style.height = `${Math.max(96, Math.min(vh * 0.9, finalH))}px`;
+        }
+      };
+
+      handle.addEventListener("pointerup", endDrag);
+      handle.addEventListener("pointercancel", endDrag);
+    }
     $("zoom-in").addEventListener("click", () => setZoom(zoom + 0.15));
     $("zoom-out").addEventListener("click", () => setZoom(zoom - 0.15));
     $("zoom-reset").addEventListener("click", () => setZoom(1));
