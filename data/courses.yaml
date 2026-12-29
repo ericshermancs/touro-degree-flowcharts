@@ -2963,6 +2963,26 @@ HISN 210:
   prereqs: []
   short_title: African-American History
   title: African-American History
+HISN 223:
+  catalog_page: 88
+  coreqs: []
+  credits: 3
+  department: HISN
+  description: Survey of Western civilization from antiquity through the early modern period.
+  offering: Fall, Spring
+  prereqs: []
+  short_title: Western History I
+  title: Survey of Western History I
+HISN 224:
+  catalog_page: 88
+  coreqs: []
+  credits: 3
+  department: HISN
+  description: Survey of modern Western civilization from the early modern period to the present.
+  offering: Fall, Spring
+  prereqs: []
+  short_title: Western History II
+  title: Survey of Western History II
 HISN 242:
   catalog_page: 149
   coreq_raw: ''
@@ -4465,6 +4485,28 @@ LLEN 100:
   prereqs: []
   short_title: Intro to English Composition
   title: Introduction to English Composition
+LLEN 101:
+  catalog_page: 88
+  coreqs: []
+  credits: 3
+  department: LLEN
+  description: First semester of college-level expository writing and rhetoric (or exempted via placement
+    exam).
+  offering: Fall, Spring
+  prereqs: []
+  short_title: English Comp I
+  title: English Composition I
+LLEN 102:
+  catalog_page: 88
+  coreqs: []
+  credits: 3
+  department: LLEN
+  description: Continuation of English Composition I emphasizing research writing and literary analysis.
+  offering: Fall, Spring
+  prereqs:
+  - LLEN 101
+  short_title: English Comp II
+  title: English Composition II
 LLEN 151:
   catalog_page: 160
   coreq_raw: ''
@@ -4594,6 +4636,28 @@ LLEN 222:
     - LLEN 102
   short_title: Shakespeare (Annual) (E)
   title: Shakespeare (Annual) (E)
+LLEN 223:
+  catalog_page: 88
+  coreqs: []
+  credits: 3
+  department: LLEN
+  description: Survey of major works of Western literature from antiquity through the Renaissance.
+  offering: Fall, Spring
+  prereqs:
+  - LLEN 102
+  short_title: Western Lit I
+  title: Survey of Western Literature I
+LLEN 224:
+  catalog_page: 88
+  coreqs: []
+  credits: 3
+  department: LLEN
+  description: Survey of major works of Western literature from the Enlightenment through the modern era.
+  offering: Fall, Spring
+  prereqs:
+  - LLEN 102
+  short_title: Western Lit II
+  title: Survey of Western Literature II
 LLEN 250:
   catalog_page: 160
   coreq_raw: ''

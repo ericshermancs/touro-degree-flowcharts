@@ -1,0 +1,38 @@
+id: lcm-core-standard
+title: LCM Standard Core Curriculum
+subtitle: and Prerequisite Structure
+degree_code: CORE-STD
+program_type: core
+department: Core Curriculum
+total_credits: 30
+required_credits: 15
+grade_note: "B.S.: 120 cr total (≥60 Liberal Arts). B.A.: 120 cr total (≥90 Liberal Arts). Min 2.0 overall / 2.3 major GPA."
+residency_note: "45 cr residency at Touro (≥30 cr NY campus). Judaic Studies: Beis Medrash L'Talmud (3 cr/semester)."
+source: "2025-2026 LCM Catalog (pp. 84, 88-89)"
+external_prereqs:
+  - MATN 111
+cognate_groups:
+  - title: "Distribution Requirements (12 cr):"
+    options:
+      - "1 Natural Science* (3 cr)"
+      - "1 Social Science* (3 cr)"
+      - "1 Computer Science (3 cr)"
+      - "1 Liberal Arts outside major (3 cr)"
+required:
+  - LLEN 101
+  - LLEN 102
+  - label: "Western Literature"
+    any_of: [LLEN 223, LLEN 224]
+  - label: "Western History"
+    any_of: [HISN 223, HISN 224]
+  - label: "Jewish History"
+    any_of: [HISN 255, HISN 256]
+  - MATN 120
+footnotes:
+  - "*Natural Science and Social Science core courses are for students NOT majoring in that area."
+  - "Math core accepts any MATN course except MATN 111 (MATN 120 shown as representative course)."
+  - "LLEN 101-102 may be exempted via English Placement Exam. Writing & Speaking Across the Core applies to history/lit."
+layout:
+  max_cols: 4
+  box_width: 146
+  box_height: 54

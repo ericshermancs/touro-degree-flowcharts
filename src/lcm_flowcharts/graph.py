@@ -430,3 +430,82 @@ def build_program_graph(program: Program, courses: dict[str, Course]) -> Program
 
     pg.tiers = tiers
     return pg
+
+
+def build_elective_graph(program: Program, courses: dict[str, Course]) -> ProgramGraph | None:
+    """Build a full multi-layer dependency graph for a program's electives.
+
+    Walks all transitive prerequisite & corequisite layers back to root courses.
+    Elective courses render as solid boxes (`kind="required"`), while feeder
+    courses (already required in the major or external) render as dashed muted
+    boxes (`kind="external"`) inside the layered DAG.
+
+    Returns None if the program has no electives with any pre/co-requisites.
+    """
+    elec_codes: list[str] = []
+    seen_e: set[str] = set()
+    for eg in program.electives:
+        for c in eg.courses:
+            if c in courses and c not in seen_e:
+                seen_e.add(c)
+                elec_codes.append(c)
+
+    if not elec_codes:
+        return None
+
+    # Check if at least one elective has a prerequisite or corequisite
+    has_any_dep = False
+    for c in elec_codes:
+        co = courses[c]
+        if any(extract_prereq_codes(e) for e in co.prereqs + co.coreqs):
+            has_any_dep = True
+            break
+    if not has_any_dep:
+        return None
+
+    # Walk full transitive closure of prerequisites & corequisites
+    closure: set[str] = set(elec_codes)
+    stack = list(elec_codes)
+    while stack:
+        cur = stack.pop()
+        co = courses.get(cur)
+        if not co:
+            continue
+        for expr in co.prereqs + co.coreqs:
+            for dep in extract_prereq_codes(expr):
+                if dep in courses and dep not in closure:
+                    closure.add(dep)
+                    stack.append(dep)
+
+    elec_set = set(elec_codes)
+    # Build a synthetic Program where ALL closure nodes participate in the layered DAG
+    elec_prog = Program(
+        id=f"{program.id}-electives",
+        title=f"{program.title.replace(' Departmental Requirements', '').replace(' Requirements', '')} — Electives",
+        subtitle="and Full Prerequisite / Corequisite Structure",
+        degree_code=f"{program.degree_code} (ELEC)",
+        degree_type=program.degree_type,
+        program_type=program.program_type,
+        department=program.department,
+        total_credits=program.total_credits,
+        grade_note="Solid boxes = elective courses. Dashed boxes = feeder prerequisite / corequisite courses.",
+        residency_note="Shows all transitive dependency layers back to root courses.",
+        source=program.source,
+        source_url=program.source_url,
+        required=sorted(closure),
+        electives=[],
+        footnotes=[
+            "Page 2 of 2 — Consult the LCM Catalog and Class Schedule for current semester offerings."
+        ],
+        layout=program.layout.model_copy(
+            update={"max_cols": max(6, program.layout.max_cols), "tiers": {}}
+        ),
+    )
+    pg = build_program_graph(elec_prog, courses)
+
+    # Mark non-elective feeder courses with dashed styling while keeping them in their DAG tier
+    for nid, node in pg.nodes.items():
+        if nid not in elec_set:
+            node.kind = "external"
+
+    return pg

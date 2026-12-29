@@ -25,6 +25,7 @@
         <input id="search-input" type="search" placeholder="Search majors, minors, or code…" autocomplete="off" />
         <div class="filter-tabs" role="tablist">
           <button class="tab active" data-filter="all">All</button>
+          <button class="tab" data-filter="core">Core</button>
           <button class="tab" data-filter="major">Majors</button>
           <button class="tab" data-filter="honors">Honors</button>
           <button class="tab" data-filter="minor">Minors</button>
@@ -72,10 +73,18 @@
       <div class="workspace">
         <section class="canvas-pane" id="canvas-pane">
           <div class="hint-strip">
-            <span>Click any course box to highlight <strong>prerequisites</strong> (amber), <strong>unlocked courses</strong> (green), and <strong>corequisites</strong> (purple). Scroll/buttons to zoom.</span>
+            <div class="page-switch" id="page-switch" hidden>
+              <button class="switch-btn active" id="view-required" type="button">Page 1: Required</button>
+              <button class="switch-btn" id="view-electives" type="button">Page 2: Electives Graph</button>
+            </div>
+            <span>Click any course box to highlight <strong>prerequisites</strong> (amber), <strong>unlocked courses</strong> (green), and <strong>corequisites</strong> (purple).</span>
           </div>
           <div class="svg-stage" id="svg-stage">
             <div class="loading">Loading flowcharts…</div>
+          </div>
+          <div class="elective-chips-bar" id="elective-chips-bar" hidden>
+            <span class="elective-chips-label">Electives:</span>
+            <div id="elective-chips" class="chip-list"></div>
           </div>
         </section>
 

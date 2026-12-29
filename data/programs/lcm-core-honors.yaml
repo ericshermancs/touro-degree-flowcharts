@@ -1,0 +1,36 @@
+id: lcm-core-honors
+title: LCM Honors Core Curriculum
+subtitle: and Prerequisite Structure
+degree_code: CORE-HON
+program_type: core
+department: Core Curriculum
+total_credits: 21
+required_credits: 18
+grade_note: "Enriched Honors Core: research paper required in history & literature courses."
+residency_note: "45 cr residency at Touro (≥30 cr NY campus). Judaic Studies: Beis Medrash L'Talmud (3 cr/semester)."
+source: "2025-2026 LCM Catalog (pp. 88-89)"
+external_prereqs:
+  - MATN 111
+cognate_groups:
+  - title: "Additional Honors Core:"
+    options:
+      - "1 Computer Science course (3 cr)"
+      - "Beis Medrash L'Talmud (3 cr/sem)"
+required:
+  - LLEN 101
+  - LLEN 102
+  - label: "Western Lit (Research*)"
+    any_of: [LLEN 223, LLEN 224]
+  - label: "Western Hist (Research*)"
+    any_of: [HISN 223, HISN 224]
+  - label: "Jewish Hist (Research*)"
+    any_of: [HISN 255, HISN 256]
+  - MATN 120
+footnotes:
+  - "*Research paper required in Honors Core history and literature courses."
+  - "Math core accepts any MATN course except MATN 111 (MATN 120 shown as representative course)."
+  - "LLEN 101-102 may be exempted via English Placement Exam."
+layout:
+  max_cols: 4
+  box_width: 146
+  box_height: 54

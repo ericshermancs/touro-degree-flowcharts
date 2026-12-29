@@ -39,6 +39,38 @@ def _wrap_plain(text: str, max_chars: int = 58) -> list[str]:
     return lines
 
 
+def _direct_req_tag(course: Course) -> str:
+    """Format compact 1-layer inline prereq/coreq tag, e.g. [pre: MCON 141]."""
+    from lcm_flowcharts.schema import extract_prereq_codes
+
+    pre: list[str] = []
+    seen_p: set[str] = set()
+    for expr in course.prereqs:
+        for c in sorted(extract_prereq_codes(expr)):
+            if c not in seen_p:
+                seen_p.add(c)
+                pre.append(c)
+    cor: list[str] = []
+    seen_c: set[str] = set()
+    for expr in course.coreqs:
+        for c in sorted(extract_prereq_codes(expr)):
+            if c not in seen_c:
+                seen_c.add(c)
+                cor.append(c)
+    parts: list[str] = []
+    if pre:
+        if len(pre) == 1:
+            parts.append(f"pre: {pre[0]}")
+        else:
+            parts.append(f"pre: {pre[0]} +{len(pre) - 1}")
+    if cor:
+        if len(cor) == 1:
+            parts.append(f"co: {cor[0]}")
+        else:
+            parts.append(f"co: {cor[0]} +{len(cor) - 1}")
+    return f" [{'; '.join(parts)}]" if parts else ""
+
+
 def _render_box(node: GraphNode, interactive: bool = False) -> list[str]:
     out: list[str] = []
     is_ext = node.kind == "external"
@@ -321,8 +353,9 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
     lines: list[str] = []
 
     # --- Compute vertical budget for Header, Metadata, Graph, Electives ---
-    has_ext = any(n.kind == "external" for n in pg.nodes.values())
-    ext_nodes = [n for n in pg.nodes.values() if n.kind == "external"]
+    # Place external prereq boxes ONLY for tier -1 header nodes (not inline feeder nodes on Page 2)
+    ext_nodes = [n for n in pg.nodes.values() if n.kind == "external" and n.tier < 0]
+    has_ext = bool(ext_nodes)
     has_cog = bool(prog.cognate_groups)
 
     # Header ends around y = 104
@@ -662,7 +695,7 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
     # --- Course Boxes ---
     lines.append('<g class="nodes">')
     for nid, n in pg.nodes.items():
-        if n.kind == "external":
+        if n.kind == "external" and n.tier < 0:
             lines.extend(_render_box(n, interactive=interactive))
     for row in pg.tiers:
         for nid in row:
@@ -702,16 +735,28 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
                         co = courses.get(code)
                         if co:
                             title = co.short_title or co.title
-                            if len(title) > 32:
-                                title = title[:31].rstrip() + "…"
-                            label = f"{code} — {title}"
+                            tag = _direct_req_tag(co)
+                            # Keep total line width comfortably inside one 3-column slot (~44 chars)
+                            base_prefix = f"{code} — "
+                            max_t = max(10, 44 - len(base_prefix) - len(tag)) if tag else 32
+                            if len(title) > max_t:
+                                title = title[: max_t - 1].rstrip() + "…"
+                            label = f"{base_prefix}{title}"
                         else:
                             label = code
+                            tag = ""
                         lx = MARGIN_L + c_i * col_w
-                        lines.append(
-                            f'<text x="{lx:.1f}" y="{fy + 8:.1f}" font-family="Times New Roman, Georgia, serif" '
-                            f'font-size="9.2" fill="#111">{_esc(label)}</text>'
-                        )
+                        if tag:
+                            lines.append(
+                                f'<text x="{lx:.1f}" y="{fy + 8:.1f}" font-family="Times New Roman, Georgia, serif" '
+                                f'font-size="8.6" fill="#111">{_esc(label)}'
+                                f'<tspan fill="#555" font-size="7.4">{_esc(tag)}</tspan></text>'
+                            )
+                        else:
+                            lines.append(
+                                f'<text x="{lx:.1f}" y="{fy + 8:.1f}" font-family="Times New Roman, Georgia, serif" '
+                                f'font-size="9.0" fill="#111">{_esc(label)}</text>'
+                            )
                     fy += 12.6
                 if show_rows < n_rows:
                     rem = len(clist) - show_rows * n_cols
