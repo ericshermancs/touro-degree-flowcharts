@@ -193,6 +193,7 @@ def _edge_path(
     channel_slot: int = 0,
     used_v_lanes: list[tuple[float, float, float]] | None = None,
     used_h_lanes: list[tuple[float, float, float]] | None = None,
+    extra_obstacles: list[GraphNode] | None = None,
 ) -> str:
     # Spread outgoing anchors across bottom of source box
     spread_s = min(src.w * 0.65, max(0, (fan_total - 1) * 14))
@@ -230,8 +231,10 @@ def _edge_path(
             f"C {sx_arc:.1f},{y_bus:.1f} {dx_arc:.1f},{y_bus:.1f} {dx_arc:.1f},{dy_arc + 1.5:.1f}"
         )
 
-    # All non-endpoint boxes are obstacles — never draw an arrow behind a box!
+    # All non-endpoint boxes (plus any cognate header box) are obstacles
     obstacles = [n for n in all_nodes.values() if n.id not in (src.id, dst.id)]
+    if extra_obstacles:
+        obstacles.extend(extra_obstacles)
 
     if not _poly_hits_any([(sx, sy), (dx, dy)], obstacles, pad=4.0):
         return f"M {sx:.1f},{sy:.1f} L {dx:.1f},{dy:.1f}"
@@ -431,6 +434,7 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
         left_y += 2
 
     right_y = meta_start_y
+    extra_obstacles: list[GraphNode] = []
     if has_cog:
         cog_x = PAGE_W - MARGIN_R - 250
         cog_w = 250
@@ -443,6 +447,20 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
                 if idx < len(cg.options) - 1:
                     cog_lines.append(("or", True))
         cog_h = max(46, len(cog_lines) * 12.5 + 16)
+        extra_obstacles.append(
+            GraphNode(
+                id="__cognate__",
+                kind="external",
+                codes=[],
+                credits_text="",
+                lines=[],
+                tier=-50,
+                x=cog_x,
+                y=right_y,
+                w=cog_w,
+                h=cog_h,
+            )
+        )
         meta_svg.append(
             f'<rect x="{cog_x:.1f}" y="{right_y:.1f}" width="{cog_w:.1f}" height="{cog_h:.1f}" '
             f'fill="#fff" stroke="#111" stroke-width="1.0"/>'
@@ -655,6 +673,7 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
                 channel_slot=bypass_slot,
                 used_v_lanes=used_v_lanes,
                 used_h_lanes=used_h_lanes,
+                extra_obstacles=extra_obstacles,
             )
             if "Q " in d:
                 bypass_slot += 1
