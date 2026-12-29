@@ -165,7 +165,10 @@
 
   const setDetailOpen = (open) => {
     const dd = $("detail-drawer");
-    if (dd) dd.classList.toggle("is-open", open);
+    if (!dd) return;
+    dd.classList.toggle("is-open", open);
+    dd.style.transform = "";
+    if (!open) dd.style.height = "";
   };
 
   function showCourseDetail(code) {
@@ -295,6 +298,61 @@
       setDetailOpen(false);
       applyInteractiveStyles();
     });
+
+    // Mobile drag handle: drag up to expand, down to shrink or dismiss
+    const handle = $("detail-handle");
+    const drawer = $("detail-drawer");
+    if (handle && drawer) {
+      let dragging = false;
+      let startY = 0;
+      let startH = 0;
+      let lastY = 0;
+
+      handle.addEventListener("pointerdown", (ev) => {
+        if (!drawer.classList.contains("is-open")) return;
+        dragging = true;
+        startY = ev.clientY;
+        lastY = ev.clientY;
+        startH = drawer.getBoundingClientRect().height;
+        drawer.classList.add("is-dragging");
+        handle.setPointerCapture(ev.pointerId);
+      });
+
+      handle.addEventListener("pointermove", (ev) => {
+        if (!dragging) return;
+        lastY = ev.clientY;
+        const delta = startY - ev.clientY; // positive = drag up (taller)
+        const vh = window.innerHeight;
+        const nextH = startH + delta;
+        if (nextH < 180) {
+          drawer.style.height = "180px";
+          drawer.style.transform = `translateY(${Math.max(0, 180 - nextH)}px)`;
+        } else {
+          drawer.style.transform = "";
+          drawer.style.height = `${Math.min(vh * 0.9, nextH)}px`;
+        }
+      });
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        drawer.classList.remove("is-dragging");
+        const delta = startY - lastY;
+        const finalH = startH + delta;
+        const vh = window.innerHeight;
+        drawer.style.transform = "";
+        if (delta < -110 || finalH < vh * 0.22) {
+          selectedNodeId = null;
+          setDetailOpen(false);
+          applyInteractiveStyles();
+        } else {
+          drawer.style.height = `${Math.max(vh * 0.28, Math.min(vh * 0.9, finalH))}px`;
+        }
+      };
+
+      handle.addEventListener("pointerup", endDrag);
+      handle.addEventListener("pointercancel", endDrag);
+    }
     $("zoom-in").addEventListener("click", () => setZoom(zoom + 0.15));
     $("zoom-out").addEventListener("click", () => setZoom(zoom - 0.15));
     $("zoom-reset").addEventListener("click", () => setZoom(1));

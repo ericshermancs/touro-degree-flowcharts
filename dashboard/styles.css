@@ -483,6 +483,32 @@ html, body {
   right: 12px;
 }
 
+.sheet-handle {
+  width: 100%;
+  padding: 6px 0 12px;
+  margin-top: -8px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.sheet-handle:active {
+  cursor: grabbing;
+}
+
+.sheet-handle-bar {
+  display: block;
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  margin: 0 auto;
+}
+
+.detail-drawer.is-dragging {
+  transition: none !important;
+}
+
 @media (max-width: 1060px) {
   .app { grid-template-columns: 240px 1fr; }
   .workspace { grid-template-columns: 1fr; }
@@ -604,7 +630,8 @@ html, body {
     right: 0;
     bottom: 0;
     z-index: 45;
-    max-height: 62dvh;
+    height: 52dvh;
+    max-height: 90dvh;
     border: none;
     border-top: 1px solid var(--border);
     border-radius: 14px 14px 0 0;
