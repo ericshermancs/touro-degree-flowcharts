@@ -218,6 +218,18 @@
     const backBtn = $("detail-back");
     if (backBtn) backBtn.hidden = detailHistory.length === 0;
 
+    // Sync highlight in the currently visible SVG when clicking a chip or prereq link
+    const matchNodeId = findNodeIdForCode(code);
+    if (matchNodeId) {
+      selectedNodeId = matchNodeId;
+      const nodeEl = $("svg-stage").querySelector(`.node[data-node-id="${CSS.escape(matchNodeId)}"]`);
+      nodeEl?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    } else {
+      selectedNodeId = null;
+    }
+    applyInteractiveStyles();
+    updateElectiveChipStates();
+
     $("detail-empty").hidden = true;
     $("detail-content").hidden = false;
     setDetailOpen(true);
@@ -256,10 +268,29 @@
     }
   }
 
+  function findNodeIdForCode(code) {
+    const svg = $("svg-stage").querySelector("svg");
+    if (!svg || !code) return null;
+    for (const n of svg.querySelectorAll(".node")) {
+      const codes = (n.dataset.codes || "").split(",").filter(Boolean);
+      if (codes.includes(code)) return n.dataset.nodeId;
+    }
+    return null;
+  }
+
   function updateElectiveChipStates() {
+    const activeCodes = new Set();
+    if (selectedNodeId) {
+      const svg = $("svg-stage").querySelector("svg");
+      const node = svg?.querySelector(`.node[data-node-id="${CSS.escape(selectedNodeId)}"]`);
+      if (node) {
+        (node.dataset.codes || "").split(",").filter(Boolean).forEach((c) => activeCodes.add(c));
+      }
+    }
     document.querySelectorAll("#elective-chips .chip").forEach((chip) => {
       const code = chip.dataset.code;
       chip.classList.toggle("is-done", Boolean(code && completed.has(code)));
+      chip.classList.toggle("is-selected", Boolean(code && (activeCodes.has(code) || currentDetailCode === code)));
     });
   }
 
@@ -294,7 +325,20 @@
         : "";
       chip.textContent = `${code}${tag}`;
       chip.title = co ? `${co.title} — click for prereqs/coreqs` : code;
-      chip.addEventListener("click", () => showCourseDetail(code));
+      chip.addEventListener("click", () => {
+        if (currentDetailCode === code && $("detail-drawer")?.classList.contains("is-open")) {
+          selectedNodeId = null;
+          currentDetailCode = null;
+          detailHistory = [];
+          $("detail-empty").hidden = false;
+          $("detail-content").hidden = true;
+          setDetailOpen(false);
+          applyInteractiveStyles();
+          updateElectiveChipStates();
+        } else {
+          showCourseDetail(code);
+        }
+      });
       wrap.appendChild(chip);
     }
   }
@@ -335,8 +379,11 @@
       });
       svg.addEventListener("click", () => {
         selectedNodeId = null;
+        currentDetailCode = null;
+        detailHistory = [];
         setDetailOpen(false);
         applyInteractiveStyles();
+        updateElectiveChipStates();
       });
     }
     applyInteractiveStyles();
