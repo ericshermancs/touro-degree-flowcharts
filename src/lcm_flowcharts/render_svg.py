@@ -503,6 +503,25 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
             ext_rows_map.setdefault(ext_depth[en.id], []).append(en)
         ext_rows = [ext_rows_map[d] for d in sorted(ext_rows_map)]
 
+        # Align each external root directly above its external child(ren) so
+        # chains like EBAN 101 -> EBAN 102 never cross MCON 140 -> MCON 148.
+        ext_out: dict[str, set[str]] = {nid: set() for nid in ext_ids}
+        for e in pg.edges:
+            if e.src in ext_ids and e.dst in ext_ids:
+                ext_out[e.src].add(e.dst)
+        for ri in range(len(ext_rows) - 2, -1, -1):
+            next_pos = {n.id: idx for idx, n in enumerate(ext_rows[ri + 1])}
+            cur_row = ext_rows[ri]
+            ext_rows[ri] = sorted(
+                cur_row,
+                key=lambda n: (
+                    1 if any(c in next_pos for c in ext_out[n.id]) else 0,
+                    sum(next_pos[c] for c in ext_out[n.id] if c in next_pos)
+                    / max(1, sum(1 for c in ext_out[n.id] if c in next_pos)),
+                    n.id,
+                ),
+            )
+
         max_area_w = (PAGE_W - MARGIN_R - 270 - MARGIN_L - 220) if has_cog else (CONTENT_W - 250)
         ext_gap_x = 14.0
         ext_gap_y = 20.0
