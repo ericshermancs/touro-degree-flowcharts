@@ -455,33 +455,54 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
             ty += 12.5
         right_y += cog_h + 6
 
-    # Position external prereq boxes in the upper center/right area (wrapping rows if >3)
-    # Sort so prerequisite roots (e.g. MATN 111) sit left of their dependents (e.g. MATN 120)
-    ext_nodes.sort(key=lambda n: n.id)
+    # Position external prereq boxes stacked vertically by their own prereq depth
+    # (so e.g. MATN 111 sits directly ABOVE MATN 120 with a downward arrow).
     ext_bottom_y = meta_start_y
     if ext_nodes:
+        ext_ids = {en.id for en in ext_nodes}
+        ext_in: dict[str, set[str]] = {nid: set() for nid in ext_ids}
+        for e in pg.edges:
+            if e.src in ext_ids and e.dst in ext_ids:
+                ext_in[e.dst].add(e.src)
+
+        ext_depth: dict[str, int] = {nid: 0 for nid in ext_ids}
+        for _ in range(len(ext_ids)):
+            changed = False
+            for nid in ext_ids:
+                if ext_in[nid]:
+                    nd = max(ext_depth[p] + 1 for p in ext_in[nid])
+                    if nd > ext_depth[nid]:
+                        ext_depth[nid] = nd
+                        changed = True
+            if not changed:
+                break
+
+        ext_rows_map: dict[int, list[GraphNode]] = {}
+        for en in sorted(ext_nodes, key=lambda n: n.id):
+            ext_rows_map.setdefault(ext_depth[en.id], []).append(en)
+        ext_rows = [ext_rows_map[d] for d in sorted(ext_rows_map)]
+
         max_area_w = (PAGE_W - MARGIN_R - 270 - MARGIN_L - 220) if has_cog else (CONTENT_W - 250)
-        ext_gap_x = 12.0
-        ext_gap_y = 8.0
-        per_row = min(len(ext_nodes), 3)
-        ext_w = min(122.0, max(92.0, (max_area_w - (per_row - 1) * ext_gap_x) / max(1, per_row)))
-        ext_h = 40.0
-        for idx, en in enumerate(ext_nodes):
-            r_idx = idx // per_row
-            c_idx = idx % per_row
-            row_count = min(per_row, len(ext_nodes) - r_idx * per_row)
-            row_w = row_count * ext_w + (row_count - 1) * ext_gap_x
+        ext_gap_x = 14.0
+        ext_gap_y = 20.0
+        max_per_row = max(len(r) for r in ext_rows)
+        ext_w = min(124.0, max(92.0, (max_area_w - (max_per_row - 1) * ext_gap_x) / max(1, max_per_row)))
+        ext_h = 38.0
+        for r_idx, row in enumerate(ext_rows):
+            row_w = len(row) * ext_w + (len(row) - 1) * ext_gap_x
             if has_cog:
                 row_x0 = PAGE_W - MARGIN_R - 250 - 20 - row_w
             else:
                 row_x0 = PAGE_W - MARGIN_R - row_w
-            row_x0 = max(MARGIN_L, row_x0)
-            en.w = ext_w
-            en.h = ext_h
-            en.x = row_x0 + c_idx * (ext_w + ext_gap_x)
-            en.y = meta_start_y + r_idx * (ext_h + ext_gap_y)
-        n_ext_rows = (len(ext_nodes) + per_row - 1) // per_row
-        ext_bottom_y = meta_start_y + n_ext_rows * ext_h + max(0, n_ext_rows - 1) * ext_gap_y + 8
+            row_x0 = max(MARGIN_L + 160, row_x0)
+            ry = meta_start_y + r_idx * (ext_h + ext_gap_y)
+            for c_idx, en in enumerate(row):
+                en.w = ext_w
+                en.h = ext_h
+                en.x = row_x0 + c_idx * (ext_w + ext_gap_x)
+                en.y = ry
+                en.tier = -100 + r_idx  # distinct pseudo-tier so vertical arrows route top→bottom
+        ext_bottom_y = meta_start_y + len(ext_rows) * ext_h + max(0, len(ext_rows) - 1) * ext_gap_y + 10
 
     graph_top_y = max(left_y, right_y, ext_bottom_y) + 22
 
