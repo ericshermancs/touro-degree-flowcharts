@@ -117,8 +117,14 @@ def _render_box(node: GraphNode, interactive: bool = False) -> list[str]:
 
     for idx, line in enumerate(node.lines):
         ly = start_y + idx * line_h
-        weight = ' font-weight="600"' if (idx == 0 and not is_ext) else ""
-        fs = base_fs if idx == 0 else max(8.6, base_fs - 0.6)
+        is_bold = idx == 0 and not is_ext
+        weight = ' font-weight="600"' if is_bold else ""
+        fs = base_fs if idx == 0 else max(7.2, base_fs - 0.6)
+        # Auto-fit font size so text always stays inside box borders with padding
+        if line:
+            char_w_ratio = 0.56 if is_bold else 0.50
+            fit_fs = (node.w - 10.0) / (len(line) * char_w_ratio)
+            fs = max(6.4, min(fs, fit_fs))
         out.append(
             f'  <text x="{cx:.1f}" y="{ly:.1f}" text-anchor="middle" '
             f'font-family="Times New Roman, Georgia, serif" font-size="{fs:.1f}" '
