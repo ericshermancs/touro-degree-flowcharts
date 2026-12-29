@@ -6,7 +6,7 @@ import json
 import shutil
 from pathlib import Path
 
-from lcm_flowcharts.graph import build_program_graph
+from lcm_flowcharts.graph import build_elective_graph, build_program_graph
 from lcm_flowcharts.render_svg import render_svg
 from lcm_flowcharts.schema import ChoiceNode, extract_prereq_codes, load_all_programs, load_courses
 
@@ -59,6 +59,14 @@ def main() -> None:
         svg_file = dash_svg / f"{prog.id}.svg"
         svg_file.write_text(svg, encoding="utf-8")
 
+        eg = build_elective_graph(prog, courses)
+        electives_svg_url = None
+        if eg is not None:
+            esvg = render_svg(eg, courses, interactive=True)
+            esvg_file = dash_svg / f"{prog.id}-electives.svg"
+            esvg_file.write_text(esvg, encoding="utf-8")
+            electives_svg_url = f"svg/{prog.id}-electives.svg"
+
         pdf_src = OUT_PDF_DIR / f"{prog.id}.pdf"
         has_pdf = False
         if pdf_src.exists():
@@ -106,6 +114,7 @@ def main() -> None:
                 "elective_groups": [eg.model_dump() for eg in prog.electives],
                 "footnotes": prog.footnotes,
                 "svg_url": f"svg/{prog.id}.svg",
+                "electives_svg_url": electives_svg_url,
                 "pdf_url": f"pdf/{prog.id}.pdf" if has_pdf else None,
             }
         )

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pypdf import PdfWriter
 
-from lcm_flowcharts.graph import build_program_graph
+from lcm_flowcharts.graph import build_elective_graph, build_program_graph
 from lcm_flowcharts.render_svg import render_svg, write_svg
 from lcm_flowcharts.schema import load_all_programs, load_courses
 
@@ -18,7 +18,8 @@ OUT_PDF_DIR = Path("output/pdf")
 BOOKLET_PATH = OUT_PDF_DIR / "lcm_all_flowcharts.pdf"
 
 
-def svg_to_html(svg_content: str, title: str) -> str:
+def svg_pages_to_html(svgs: list[str], title: str) -> str:
+    pages_html = "\n".join(f'<section class="page">{s}</section>' for s in svgs)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,9 +30,17 @@ def svg_to_html(svg_content: str, title: str) -> str:
   html, body {{
     margin: 0;
     padding: 0;
+    background: #fff;
+  }}
+  .page {{
     width: 8.5in;
     height: 11in;
-    background: #fff;
+    page-break-after: always;
+    break-after: page;
+  }}
+  .page:last-child {{
+    page-break-after: auto;
+    break-after: auto;
   }}
   svg {{
     display: block;
@@ -41,28 +50,28 @@ def svg_to_html(svg_content: str, title: str) -> str:
 </style>
 </head>
 <body>
-{svg_content}
+{pages_html}
 </body>
 </html>"""
 
 
-def export_pdfs_playwright(items: list[tuple[str, str, Path]]) -> None:
-    """Render each (title, svg_content, out_pdf_path) to a single-page Letter vector PDF."""
+def export_pdfs_playwright(items: list[tuple[str, list[str], Path]]) -> None:
+    """Render each (title, [page1_svg, page2_svg?], out_pdf_path) to a vector PDF."""
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 816, "height": 1056})
-        for title, svg_content, pdf_path in items:
+        for title, svg_list, pdf_path in items:
             pdf_path.parent.mkdir(parents=True, exist_ok=True)
-            page.set_content(svg_to_html(svg_content, title), wait_until="load")
+            page.set_content(svg_pages_to_html(svg_list, title), wait_until="load")
             page.pdf(
                 path=str(pdf_path),
                 format="Letter",
                 print_background=True,
                 margin={"top": "0", "right": "0", "bottom": "0", "left": "0"},
             )
-            print(f"PDF -> {pdf_path}")
+            print(f"PDF ({len(svg_list)}p) -> {pdf_path}")
         browser.close()
 
 
@@ -95,19 +104,30 @@ def main() -> int:
             print(f"Program '{args.program}' not found in {PROGRAMS_DIR}")
             return 1
 
-    pdf_jobs: list[tuple[str, str, Path]] = []
+    pdf_jobs: list[tuple[str, list[str], Path]] = []
     pdf_paths: list[Path] = []
 
     for prog in programs:
         pg = build_program_graph(prog, courses)
         svg = render_svg(pg, courses)
+        svg_pages = [svg]
+
+        eg = build_elective_graph(prog, courses)
+        elec_svg = render_svg(eg, courses) if eg is not None else None
+        if elec_svg is not None:
+            svg_pages.append(elec_svg)
+
         if "svg" in formats:
             svg_path = OUT_SVG_DIR / f"{prog.id}.svg"
             write_svg(svg, svg_path)
             print(f"SVG -> {svg_path}")
+            if elec_svg is not None:
+                esvg_path = OUT_SVG_DIR / f"{prog.id}-electives.svg"
+                write_svg(elec_svg, esvg_path)
+                print(f"SVG -> {esvg_path}")
         if "pdf" in formats:
             pdf_path = OUT_PDF_DIR / f"{prog.id}.pdf"
-            pdf_jobs.append((prog.title, svg, pdf_path))
+            pdf_jobs.append((prog.title, svg_pages, pdf_path))
             pdf_paths.append(pdf_path)
 
     if pdf_jobs:

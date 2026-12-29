@@ -52,3 +52,15 @@ layout:
   max_cols: 7
   box_width: 118
   box_height: 44
+  tiers:
+    MCON 232: 1
+    MCON 234: 2
+    MCON 354: 2
+    MCON 264: 2
+    MCON 231: 3
+    MCON 321: 3
+    MCON 236: 3
+    MCON 355: 3
+    MCON 357: 3
+    MCON 325: 4
+    MCON 452: 4

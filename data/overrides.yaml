@@ -587,3 +587,70 @@ JSLN 393:
   prereqs: []
   coreqs: []
   catalog_page: 155
+
+# LCM Core Curriculum courses (catalog pp. 88-89)
+LLEN 101:
+  title: English Composition I
+  short_title: English Comp I
+  credits: 3
+  department: LLEN
+  offering: Fall, Spring
+  prereqs: []
+  coreqs: []
+  description: First semester of college-level expository writing and rhetoric (or exempted via placement exam).
+  catalog_page: 88
+
+LLEN 102:
+  title: English Composition II
+  short_title: English Comp II
+  credits: 3
+  department: LLEN
+  offering: Fall, Spring
+  prereqs: [LLEN 101]
+  coreqs: []
+  description: Continuation of English Composition I emphasizing research writing and literary analysis.
+  catalog_page: 88
+
+LLEN 223:
+  title: Survey of Western Literature I
+  short_title: Western Lit I
+  credits: 3
+  department: LLEN
+  offering: Fall, Spring
+  prereqs: [LLEN 102]
+  coreqs: []
+  description: Survey of major works of Western literature from antiquity through the Renaissance.
+  catalog_page: 88
+
+LLEN 224:
+  title: Survey of Western Literature II
+  short_title: Western Lit II
+  credits: 3
+  department: LLEN
+  offering: Fall, Spring
+  prereqs: [LLEN 102]
+  coreqs: []
+  description: Survey of major works of Western literature from the Enlightenment through the modern era.
+  catalog_page: 88
+
+HISN 223:
+  title: Survey of Western History I
+  short_title: Western History I
+  credits: 3
+  department: HISN
+  offering: Fall, Spring
+  prereqs: []
+  coreqs: []
+  description: Survey of Western civilization from antiquity through the early modern period.
+  catalog_page: 88
+
+HISN 224:
+  title: Survey of Western History II
+  short_title: Western History II
+  credits: 3
+  department: HISN
+  offering: Fall, Spring
+  prereqs: []
+  coreqs: []
+  description: Survey of modern Western civilization from the early modern period to the present.
+  catalog_page: 88

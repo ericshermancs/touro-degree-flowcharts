@@ -39,16 +39,58 @@ def _wrap_plain(text: str, max_chars: int = 58) -> list[str]:
     return lines
 
 
+def _direct_req_tag(course: Course) -> str:
+    """Format compact 1-layer inline prereq/coreq tag, e.g. [pre: MCON 141]."""
+    from lcm_flowcharts.schema import extract_prereq_codes
+
+    pre: list[str] = []
+    seen_p: set[str] = set()
+    for expr in course.prereqs:
+        for c in sorted(extract_prereq_codes(expr)):
+            if c not in seen_p:
+                seen_p.add(c)
+                pre.append(c)
+    cor: list[str] = []
+    seen_c: set[str] = set()
+    for expr in course.coreqs:
+        for c in sorted(extract_prereq_codes(expr)):
+            if c not in seen_c:
+                seen_c.add(c)
+                cor.append(c)
+    parts: list[str] = []
+    if pre:
+        if len(pre) == 1:
+            parts.append(f"pre: {pre[0]}")
+        else:
+            parts.append(f"pre: {pre[0]} +{len(pre) - 1}")
+    if cor:
+        if len(cor) == 1:
+            parts.append(f"co: {cor[0]}")
+        else:
+            parts.append(f"co: {cor[0]} +{len(cor) - 1}")
+    return f" [{'; '.join(parts)}]" if parts else ""
+
+
 def _render_box(node: GraphNode, interactive: bool = False) -> list[str]:
     out: list[str] = []
     is_ext = node.kind == "external"
+    is_in_major = is_ext and any(ln == "(in major)" for ln in node.lines)
     is_choice = node.kind == "choice"
 
-    stroke = "#777" if is_ext else "#111"
+    if is_in_major:
+        stroke = "#35618f"
+        fill = "#f0f5fa"
+        text_color = "#24476b"
+    elif is_ext:
+        stroke = "#777"
+        fill = "#fafafa"
+        text_color = "#555"
+    else:
+        stroke = "#111"
+        fill = "#ffffff"
+        text_color = "#111"
     stroke_w = "1.0"
     dash = ' stroke-dasharray="4,3"' if is_ext else ""
-    fill = "#fafafa" if is_ext else "#ffffff"
-    text_color = "#555" if is_ext else "#111"
     font_style = ' font-style="italic"' if is_ext else ""
 
     cls = f' class="node node-{node.kind}" data-node-id="{_esc(node.id)}" data-codes="{_esc(",".join(node.codes))}"'
@@ -75,8 +117,14 @@ def _render_box(node: GraphNode, interactive: bool = False) -> list[str]:
 
     for idx, line in enumerate(node.lines):
         ly = start_y + idx * line_h
-        weight = ' font-weight="600"' if (idx == 0 and not is_ext) else ""
-        fs = base_fs if idx == 0 else max(8.6, base_fs - 0.6)
+        is_bold = idx == 0 and not is_ext
+        weight = ' font-weight="600"' if is_bold else ""
+        fs = base_fs if idx == 0 else max(7.2, base_fs - 0.6)
+        # Auto-fit font size so text always stays inside box borders with padding
+        if line:
+            char_w_ratio = 0.56 if is_bold else 0.50
+            fit_fs = (node.w - 10.0) / (len(line) * char_w_ratio)
+            fs = max(6.4, min(fs, fit_fs))
         out.append(
             f'  <text x="{cx:.1f}" y="{ly:.1f}" text-anchor="middle" '
             f'font-family="Times New Roman, Georgia, serif" font-size="{fs:.1f}" '
@@ -151,6 +199,7 @@ def _edge_path(
     channel_slot: int = 0,
     used_v_lanes: list[tuple[float, float, float]] | None = None,
     used_h_lanes: list[tuple[float, float, float]] | None = None,
+    extra_obstacles: list[GraphNode] | None = None,
 ) -> str:
     # Spread outgoing anchors across bottom of source box
     spread_s = min(src.w * 0.65, max(0, (fan_total - 1) * 14))
@@ -188,8 +237,10 @@ def _edge_path(
             f"C {sx_arc:.1f},{y_bus:.1f} {dx_arc:.1f},{y_bus:.1f} {dx_arc:.1f},{dy_arc + 1.5:.1f}"
         )
 
-    # All non-endpoint boxes are obstacles — never draw an arrow behind a box!
+    # All non-endpoint boxes (plus any cognate header box) are obstacles
     obstacles = [n for n in all_nodes.values() if n.id not in (src.id, dst.id)]
+    if extra_obstacles:
+        obstacles.extend(extra_obstacles)
 
     if not _poly_hits_any([(sx, sy), (dx, dy)], obstacles, pad=4.0):
         return f"M {sx:.1f},{sy:.1f} L {dx:.1f},{dy:.1f}"
@@ -198,7 +249,10 @@ def _edge_path(
     # gutter, and open horizontal gaps between boxes on intermediate tiers.
     inter = [
         n for n in obstacles
-        if n.kind != "external" and min(src.y + src.h, dst.y) < n.y + n.h and max(src.y, dst.y) > n.y
+        if n.tier != src.tier
+        and n.tier != dst.tier
+        and min(src.y + src.h, dst.y) < n.y + n.h
+        and max(src.y, dst.y) > n.y
     ]
     min_x = min((n.x for n in all_nodes.values() if n.kind != "external"), default=MARGIN_L + 92)
     max_x = max((n.x + n.w for n in all_nodes.values() if n.kind != "external"), default=PAGE_W - MARGIN_R)
@@ -222,10 +276,10 @@ def _edge_path(
             gap_l = row_boxes[i].x + row_boxes[i].w
             gap_r = row_boxes[i + 1].x
             gap_w = gap_r - gap_l
-            if gap_w >= 12:
-                # Generate sub-lanes spaced 7px apart inside the clear gap
-                inner_l = gap_l + 6.0
-                inner_r = gap_r - 6.0
+            if gap_w >= 8:
+                # Generate sub-lanes inside the clear gap (tight 7-col gaps get center lane)
+                inner_l = gap_l + 4.0
+                inner_r = gap_r - 4.0
                 if inner_r <= inner_l:
                     cand_xs.append((gap_l + gap_r) / 2)
                 else:
@@ -268,11 +322,11 @@ def _edge_path(
         return pen
 
     # Pick staggered horizontal jog heights that avoid already-used lanes
-    base_leave = sy + 10.0
-    base_enter = dy - 10.0
+    base_leave = sy + 9.0
+    base_enter = dy - 9.0
     mid_gap = (sy + dy) / 2
-    leave_cands = [base_leave + k * 6.0 for k in range(4) if base_leave + k * 6.0 < dy - 12.0] or [mid_gap - 5.0]
-    enter_cands = [base_enter - k * 6.0 for k in range(4) if base_enter - k * 6.0 > sy + 12.0] or [mid_gap + 5.0]
+    leave_cands = [base_leave + k * 6.5 for k in range(6) if base_leave + k * 6.5 < dy - 12.0] or [mid_gap - 5.0]
+    enter_cands = [base_enter - k * 6.5 for k in range(6) if base_enter - k * 6.5 > sy + 12.0] or [mid_gap + 5.0]
 
     best_pts: list[tuple[float, float]] | None = None
     best_cost = float("inf")
@@ -282,7 +336,7 @@ def _edge_path(
         if yl >= ye:
             yl, ye = mid_gap - 4.0, mid_gap + 4.0
         pts = [(sx, sy), (sx, yl), (cx, yl), (cx, ye), (dx, ye), (dx, dy)]
-        if _poly_hits_any(pts, obstacles, pad=3.0):
+        if _poly_hits_any(pts, obstacles, pad=2.0):
             continue
         length = sum(
             ((pts[i + 1][0] - pts[i][0]) ** 2 + (pts[i + 1][1] - pts[i][1]) ** 2) ** 0.5
@@ -295,10 +349,10 @@ def _edge_path(
 
     if best_pts is not None:
         if used_v_lanes is not None:
-            used_v_lanes.append((best_pts[2][0], best_pts[2][1], best_pts[3][1]))
+            used_v_lanes.append((best_pts[2][0], min(best_pts[2][1], best_pts[3][1]), max(best_pts[2][1], best_pts[3][1])))
         if used_h_lanes is not None:
-            used_h_lanes.append((best_pts[1][1], best_pts[1][0], best_pts[2][0]))
-            used_h_lanes.append((best_pts[3][1], best_pts[3][0], best_pts[4][0]))
+            used_h_lanes.append((best_pts[1][1], min(best_pts[1][0], best_pts[2][0]), max(best_pts[1][0], best_pts[2][0])))
+            used_h_lanes.append((best_pts[3][1], min(best_pts[3][0], best_pts[4][0]), max(best_pts[3][0], best_pts[4][0])))
         return _rounded_orthogonal_path(best_pts, r=6.5)
 
     # Guaranteed fallback: route around the outer left or right margin gutter
@@ -321,8 +375,9 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
     lines: list[str] = []
 
     # --- Compute vertical budget for Header, Metadata, Graph, Electives ---
-    has_ext = any(n.kind == "external" for n in pg.nodes.values())
-    ext_nodes = [n for n in pg.nodes.values() if n.kind == "external"]
+    # Place external prereq boxes ONLY for tier -1 header nodes (not inline feeder nodes on Page 2)
+    ext_nodes = [n for n in pg.nodes.values() if n.kind == "external" and n.tier < 0]
+    has_ext = bool(ext_nodes)
     has_cog = bool(prog.cognate_groups)
 
     # Header ends around y = 104
@@ -374,8 +429,9 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
     if prog.residency_note:
         meta_items.append(prog.residency_note)
 
+    meta_wrap = 34 if (ext_nodes and has_cog) else (44 if ext_nodes else 52)
     for mi in meta_items:
-        for wl in _wrap_plain(mi, max_chars=52):
+        for wl in _wrap_plain(mi, max_chars=meta_wrap):
             meta_svg.append(
                 f'<text x="{MARGIN_L}" y="{left_y + 11}" font-family="Times New Roman, Georgia, serif" '
                 f'font-size="10.2" fill="#222">{_esc(wl)}</text>'
@@ -384,6 +440,7 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
         left_y += 2
 
     right_y = meta_start_y
+    extra_obstacles: list[GraphNode] = []
     if has_cog:
         cog_x = PAGE_W - MARGIN_R - 250
         cog_w = 250
@@ -396,6 +453,20 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
                 if idx < len(cg.options) - 1:
                     cog_lines.append(("or", True))
         cog_h = max(46, len(cog_lines) * 12.5 + 16)
+        extra_obstacles.append(
+            GraphNode(
+                id="__cognate__",
+                kind="external",
+                codes=[],
+                credits_text="",
+                lines=[],
+                tier=-50,
+                x=cog_x,
+                y=right_y,
+                w=cog_w,
+                h=cog_h,
+            )
+        )
         meta_svg.append(
             f'<rect x="{cog_x:.1f}" y="{right_y:.1f}" width="{cog_w:.1f}" height="{cog_h:.1f}" '
             f'fill="#fff" stroke="#111" stroke-width="1.0"/>'
@@ -411,24 +482,73 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
             ty += 12.5
         right_y += cog_h + 6
 
-    # Position external prereq boxes in the upper center/right area
+    # Position external prereq boxes stacked vertically by their own prereq depth
+    # (so e.g. MATN 111 sits directly ABOVE MATN 120 with a downward arrow).
     ext_bottom_y = meta_start_y
     if ext_nodes:
-        ext_w = 122.0
-        ext_h = 42.0
-        gap_x = 14.0
-        total_ext_w = len(ext_nodes) * ext_w + (len(ext_nodes) - 1) * gap_x
-        if has_cog:
-            ext_x0 = PAGE_W - MARGIN_R - 250 - 20 - total_ext_w
-        else:
-            ext_x0 = PAGE_W - MARGIN_R - total_ext_w
-        ext_x0 = max(MARGIN_L + 280, ext_x0)
-        for idx, en in enumerate(ext_nodes):
-            en.w = ext_w
-            en.h = ext_h
-            en.x = ext_x0 + idx * (ext_w + gap_x)
-            en.y = meta_start_y
-        ext_bottom_y = meta_start_y + ext_h + 8
+        ext_ids = {en.id for en in ext_nodes}
+        ext_in: dict[str, set[str]] = {nid: set() for nid in ext_ids}
+        for e in pg.edges:
+            if e.src in ext_ids and e.dst in ext_ids:
+                ext_in[e.dst].add(e.src)
+
+        ext_depth: dict[str, int] = {nid: 0 for nid in ext_ids}
+        for _ in range(len(ext_ids)):
+            changed = False
+            for nid in ext_ids:
+                if ext_in[nid]:
+                    nd = max(ext_depth[p] + 1 for p in ext_in[nid])
+                    if nd > ext_depth[nid]:
+                        ext_depth[nid] = nd
+                        changed = True
+            if not changed:
+                break
+
+        ext_rows_map: dict[int, list[GraphNode]] = {}
+        for en in sorted(ext_nodes, key=lambda n: n.id):
+            ext_rows_map.setdefault(ext_depth[en.id], []).append(en)
+        ext_rows = [ext_rows_map[d] for d in sorted(ext_rows_map)]
+
+        # Align each external root directly above its external child(ren) so
+        # chains like EBAN 101 -> EBAN 102 never cross MCON 140 -> MCON 148.
+        ext_out: dict[str, set[str]] = {nid: set() for nid in ext_ids}
+        for e in pg.edges:
+            if e.src in ext_ids and e.dst in ext_ids:
+                ext_out[e.src].add(e.dst)
+        for ri in range(len(ext_rows) - 2, -1, -1):
+            next_pos = {n.id: idx for idx, n in enumerate(ext_rows[ri + 1])}
+            cur_row = ext_rows[ri]
+            ext_rows[ri] = sorted(
+                cur_row,
+                key=lambda n: (
+                    1 if any(c in next_pos for c in ext_out[n.id]) else 0,
+                    sum(next_pos[c] for c in ext_out[n.id] if c in next_pos)
+                    / max(1, sum(1 for c in ext_out[n.id] if c in next_pos)),
+                    n.id,
+                ),
+            )
+
+        max_area_w = (PAGE_W - MARGIN_R - 270 - MARGIN_L - 220) if has_cog else (CONTENT_W - 250)
+        ext_gap_x = 14.0
+        ext_gap_y = 20.0
+        max_per_row = max(len(r) for r in ext_rows)
+        ext_w = min(124.0, max(92.0, (max_area_w - (max_per_row - 1) * ext_gap_x) / max(1, max_per_row)))
+        ext_h = 38.0
+        for r_idx, row in enumerate(ext_rows):
+            row_w = len(row) * ext_w + (len(row) - 1) * ext_gap_x
+            if has_cog:
+                row_x0 = PAGE_W - MARGIN_R - 250 - 20 - row_w
+            else:
+                row_x0 = PAGE_W - MARGIN_R - row_w
+            row_x0 = max(MARGIN_L + 160, row_x0)
+            ry = meta_start_y + r_idx * (ext_h + ext_gap_y)
+            for c_idx, en in enumerate(row):
+                en.w = ext_w
+                en.h = ext_h
+                en.x = row_x0 + c_idx * (ext_w + ext_gap_x)
+                en.y = ry
+                en.tier = -100 + r_idx  # distinct pseudo-tier so vertical arrows route top→bottom
+        ext_bottom_y = meta_start_y + len(ext_rows) * ext_h + max(0, len(ext_rows) - 1) * ext_gap_y + 10
 
     graph_top_y = max(left_y, right_y, ext_bottom_y) + 22
 
@@ -578,6 +698,7 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
                 channel_slot=bypass_slot,
                 used_v_lanes=used_v_lanes,
                 used_h_lanes=used_h_lanes,
+                extra_obstacles=extra_obstacles,
             )
             if "Q " in d:
                 bypass_slot += 1
@@ -585,11 +706,17 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
             if e.kind == "prereq":
                 has_prereq_edge = True
                 lines.append(
+                    f'  <path d="{d}" fill="none" stroke="#fff" stroke-width="3.6" pointer-events="none"/>'
+                )
+                lines.append(
                     f'  <path {attrs} d="{d}" fill="none" stroke="#111" '
                     f'stroke-width="1.2" marker-end="url(#arrow-prereq)"/>'
                 )
             elif e.kind == "external":
                 has_ext_edge = True
+                lines.append(
+                    f'  <path d="{d}" fill="none" stroke="#fff" stroke-width="3.6" pointer-events="none"/>'
+                )
                 lines.append(
                     f'  <path {attrs} d="{d}" fill="none" stroke="#555" '
                     f'stroke-width="1.6" stroke-dasharray="8,3,2,3" marker-end="url(#arrow-ext)"/>'
@@ -662,7 +789,7 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
     # --- Course Boxes ---
     lines.append('<g class="nodes">')
     for nid, n in pg.nodes.items():
-        if n.kind == "external":
+        if n.kind == "external" and n.tier < 0:
             lines.extend(_render_box(n, interactive=interactive))
     for row in pg.tiers:
         for nid in row:
@@ -680,11 +807,16 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
         for eg_idx, eg in enumerate(prog.electives):
             if fy > PAGE_H - MARGIN_B - 40:
                 break
+            is_elec_page = prog.id.endswith("-electives")
+            suffix_html = (
+                ""
+                if is_elec_page
+                else ' <tspan font-weight="400" font-size="9.8" fill="#444">(consult LCM Catalog for details)</tspan>'
+            )
             lines.append(
                 f'<text x="{MARGIN_L}" y="{fy + 10}" font-family="Times New Roman, Georgia, serif" '
                 f'font-size="11.2" font-weight="600" fill="#111">'
-                f'{_esc(eg.label)} '
-                f'<tspan font-weight="400" font-size="9.8" fill="#444">(consult LCM Catalog for details)</tspan>'
+                f"{_esc(eg.label)}{suffix_html}"
                 f"</text>"
             )
             fy += 17
@@ -702,16 +834,28 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
                         co = courses.get(code)
                         if co:
                             title = co.short_title or co.title
-                            if len(title) > 32:
-                                title = title[:31].rstrip() + "…"
-                            label = f"{code} — {title}"
+                            tag = _direct_req_tag(co)
+                            # Keep total line width comfortably inside one 3-column slot (~44 chars)
+                            base_prefix = f"{code} — "
+                            max_t = max(10, 44 - len(base_prefix) - len(tag)) if tag else 32
+                            if len(title) > max_t:
+                                title = title[: max_t - 1].rstrip() + "…"
+                            label = f"{base_prefix}{title}"
                         else:
                             label = code
+                            tag = ""
                         lx = MARGIN_L + c_i * col_w
-                        lines.append(
-                            f'<text x="{lx:.1f}" y="{fy + 8:.1f}" font-family="Times New Roman, Georgia, serif" '
-                            f'font-size="9.2" fill="#111">{_esc(label)}</text>'
-                        )
+                        if tag:
+                            lines.append(
+                                f'<text x="{lx:.1f}" y="{fy + 8:.1f}" font-family="Times New Roman, Georgia, serif" '
+                                f'font-size="8.6" fill="#111">{_esc(label)}'
+                                f'<tspan fill="#555" font-size="7.4">{_esc(tag)}</tspan></text>'
+                            )
+                        else:
+                            lines.append(
+                                f'<text x="{lx:.1f}" y="{fy + 8:.1f}" font-family="Times New Roman, Georgia, serif" '
+                                f'font-size="9.0" fill="#111">{_esc(label)}</text>'
+                            )
                     fy += 12.6
                 if show_rows < n_rows:
                     rem = len(clist) - show_rows * n_cols

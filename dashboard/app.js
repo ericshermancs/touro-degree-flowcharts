@@ -2,7 +2,10 @@
   const STORAGE_KEY = "lcm_completed_courses_v1";
   let DATA = null;
   let currentProgram = null;
+  let currentPage = "required"; // "required" | "electives"
   let selectedNodeId = null;
+  let currentDetailCode = null;
+  let detailHistory = [];
   let activeFilter = "all";
   let zoom = 1;
   let completed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
@@ -23,6 +26,7 @@
     list.innerHTML = "";
 
     const groups = [
+      { key: "core", label: "Core Requirements" },
       { key: "major", label: "Majors" },
       { key: "honors", label: "Honors Tracks" },
       { key: "minor", label: "Minors" },
@@ -171,9 +175,49 @@
     if (!open) dd.style.height = "";
   };
 
-  function showCourseDetail(code) {
+  function renderReqLinks(container, rawText, codes) {
+    container.innerHTML = "";
+    const valid = (codes || []).filter((c) => DATA.courses[c]);
+    if (!valid.length) {
+      container.textContent = rawText || "None";
+      return;
+    }
+    const chipWrap = document.createElement("div");
+    chipWrap.className = "chip-list";
+    for (const code of valid) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "chip" + (completed.has(code) ? " is-done" : "");
+      chip.dataset.code = code;
+      chip.textContent = code;
+      chip.title = DATA.courses[code].title;
+      chip.addEventListener("click", () => showCourseDetail(code, { pushHistory: true }));
+      chipWrap.appendChild(chip);
+    }
+    container.appendChild(chipWrap);
+    if (rawText && rawText !== valid.join(", ")) {
+      const note = document.createElement("div");
+      note.className = "detail-meta";
+      note.style.marginTop = "4px";
+      note.style.marginBottom = "0";
+      note.textContent = rawText;
+      container.appendChild(note);
+    }
+  }
+
+  function showCourseDetail(code, { pushHistory = false, fromBack = false } = {}) {
     const c = DATA.courses[code];
     if (!c) return;
+    if (pushHistory && currentDetailCode && currentDetailCode !== code) {
+      detailHistory.push(currentDetailCode);
+    } else if (!fromBack && !pushHistory) {
+      detailHistory = [];
+    }
+    currentDetailCode = code;
+
+    const backBtn = $("detail-back");
+    if (backBtn) backBtn.hidden = detailHistory.length === 0;
+
     $("detail-empty").hidden = true;
     $("detail-content").hidden = false;
     setDetailOpen(true);
@@ -182,8 +226,8 @@
     $("detail-title").textContent = c.title;
     $("detail-credits").textContent = `${c.credits} credit${c.credits === 1 ? "" : "s"} · ${c.department}${c.catalog_page ? ` · Catalog p.${c.catalog_page}` : ""}`;
     $("detail-desc").textContent = c.description || "No description available.";
-    $("detail-prereqs").textContent = c.prereq_raw || (c.prereq_codes.length ? c.prereq_codes.join(", ") : "None");
-    $("detail-coreqs").textContent = c.coreq_raw || (c.coreq_codes.length ? c.coreq_codes.join(", ") : "None");
+    renderReqLinks($("detail-prereqs"), c.prereq_raw, c.prereq_codes);
+    renderReqLinks($("detail-coreqs"), c.coreq_raw, c.coreq_codes);
 
     const cb = $("detail-completed");
     cb.checked = completed.has(code);
@@ -192,7 +236,11 @@
       else completed.delete(code);
       saveCompleted();
       updateProgressBar();
+      updateElectiveChipStates();
       applyInteractiveStyles();
+      document.querySelectorAll("#detail-prereqs .chip, #detail-coreqs .chip").forEach((ch) => {
+        ch.classList.toggle("is-done", completed.has(ch.dataset.code));
+      });
     };
 
     const wrap = $("detail-programs");
@@ -208,31 +256,62 @@
     }
   }
 
-  async function selectProgram(id) {
-    const prog = DATA.programs.find((p) => p.id === id);
-    if (!prog) return;
-    currentProgram = prog;
+  function updateElectiveChipStates() {
+    document.querySelectorAll("#elective-chips .chip").forEach((chip) => {
+      const code = chip.dataset.code;
+      chip.classList.toggle("is-done", Boolean(code && completed.has(code)));
+    });
+  }
+
+  function renderElectiveChips(prog) {
+    const bar = $("elective-chips-bar");
+    const wrap = $("elective-chips");
+    if (!bar || !wrap) return;
+    wrap.innerHTML = "";
+    const codes = [];
+    const seen = new Set();
+    for (const eg of prog.elective_groups || []) {
+      for (const c of eg.courses || []) {
+        if (!seen.has(c)) {
+          seen.add(c);
+          codes.push(c);
+        }
+      }
+    }
+    if (!codes.length) {
+      bar.hidden = true;
+      return;
+    }
+    bar.hidden = false;
+    for (const code of codes) {
+      const co = DATA.courses[code];
+      const chip = document.createElement("button");
+      chip.className = "chip" + (completed.has(code) ? " is-done" : "");
+      chip.dataset.code = code;
+      chip.type = "button";
+      const tag = co && (co.prereq_codes.length || co.coreq_codes.length)
+        ? ` (${[...co.prereq_codes.slice(0, 1)].join("")}${co.prereq_codes.length > 1 ? "+" : ""})`
+        : "";
+      chip.textContent = `${code}${tag}`;
+      chip.title = co ? `${co.title} — click for prereqs/coreqs` : code;
+      chip.addEventListener("click", () => showCourseDetail(code));
+      wrap.appendChild(chip);
+    }
+  }
+
+  async function loadCurrentSvg() {
+    if (!currentProgram) return;
     selectedNodeId = null;
-    location.hash = id;
-
-    $("current-code").textContent = prog.degree_code;
-    $("current-title").textContent = shortTitle(prog.title);
-    $("download-svg").href = prog.svg_url;
-    $("download-svg").download = `${prog.id}.svg`;
-    $("download-pdf").href = prog.pdf_url || "#";
-    $("download-pdf").style.display = prog.pdf_url ? "" : "none";
-
-    $("detail-empty").hidden = false;
-    $("detail-content").hidden = true;
-    setDetailOpen(false);
-    setSidebarOpen(false);
-
-    renderProgramList();
-    updateProgressBar();
+    const useElec = currentPage === "electives" && currentProgram.electives_svg_url;
+    const url = useElec ? currentProgram.electives_svg_url : currentProgram.svg_url;
+    $("download-svg").href = url;
+    $("download-svg").download = useElec ? `${currentProgram.id}-electives.svg` : `${currentProgram.id}.svg`;
+    $("view-required")?.classList.toggle("active", !useElec);
+    $("view-electives")?.classList.toggle("active", Boolean(useElec));
 
     const stage = $("svg-stage");
     stage.innerHTML = `<div class="loading">Loading flowchart…</div>`;
-    const resp = await fetch(prog.svg_url);
+    const resp = await fetch(url);
     const svgText = await resp.text();
     stage.innerHTML = svgText;
 
@@ -249,6 +328,7 @@
           else {
             $("detail-empty").hidden = false;
             $("detail-content").hidden = true;
+            setDetailOpen(false);
           }
           applyInteractiveStyles();
         });
@@ -262,13 +342,39 @@
     applyInteractiveStyles();
   }
 
+  async function selectProgram(id) {
+    const prog = DATA.programs.find((p) => p.id === id);
+    if (!prog) return;
+    currentProgram = prog;
+    currentPage = "required";
+    selectedNodeId = null;
+    location.hash = id;
+
+    $("current-code").textContent = prog.degree_code;
+    $("current-title").textContent = shortTitle(prog.title);
+    $("download-pdf").href = prog.pdf_url || "#";
+    $("download-pdf").style.display = prog.pdf_url ? "" : "none";
+
+    const sw = $("page-switch");
+    if (sw) sw.hidden = !prog.electives_svg_url;
+
+    $("detail-empty").hidden = false;
+    $("detail-content").hidden = true;
+    currentDetailCode = null;
+    detailHistory = [];
+    setDetailOpen(false);
+    setSidebarOpen(false);
+
+    renderProgramList();
+    updateProgressBar();
+    renderElectiveChips(prog);
+    await loadCurrentSvg();
+  }
+
   function getBaseSvgWidth() {
     const stage = $("svg-stage");
     if (!stage) return 816;
-    if (window.innerWidth <= 820) {
-      return Math.max(280, stage.clientWidth - 20);
-    }
-    return 816;
+    return Math.max(280, Math.min(816, stage.clientWidth - 24));
   }
 
   function applyZoom() {
@@ -388,8 +494,14 @@
     $("sidebar-backdrop")?.addEventListener("click", () => setSidebarOpen(false));
     $("detail-close")?.addEventListener("click", () => {
       selectedNodeId = null;
+      currentDetailCode = null;
+      detailHistory = [];
       setDetailOpen(false);
       applyInteractiveStyles();
+    });
+    $("detail-back")?.addEventListener("click", () => {
+      const prev = detailHistory.pop();
+      if (prev) showCourseDetail(prev, { fromBack: true });
     });
 
     // Mobile drag handle: drag up to expand, down to shrink; dismiss only when
@@ -468,11 +580,24 @@
     $("zoom-in").addEventListener("click", () => setZoom(zoom + 0.15));
     $("zoom-out").addEventListener("click", () => setZoom(zoom - 0.15));
     $("zoom-reset").addEventListener("click", () => setZoom(1));
+    $("view-required")?.addEventListener("click", () => {
+      if (currentPage !== "required") {
+        currentPage = "required";
+        loadCurrentSvg();
+      }
+    });
+    $("view-electives")?.addEventListener("click", () => {
+      if (currentPage !== "electives" && currentProgram?.electives_svg_url) {
+        currentPage = "electives";
+        loadCurrentSvg();
+      }
+    });
     setupPinchZoom();
     $("clear-progress").addEventListener("click", () => {
       completed.clear();
       saveCompleted();
       updateProgressBar();
+      updateElectiveChipStates();
       applyInteractiveStyles();
     });
 

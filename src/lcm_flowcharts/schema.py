@@ -84,7 +84,7 @@ class Program(BaseModel):
     subtitle: str = "and Prerequisite Structure"
     degree_code: str
     degree_type: str = ""
-    program_type: Literal["major", "minor", "honors", "track"]
+    program_type: Literal["major", "minor", "honors", "track", "core"]
     department: str
     total_credits: float | None = None
     required_credits: float | None = None
