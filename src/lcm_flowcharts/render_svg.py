@@ -313,11 +313,11 @@ def _edge_path(
         return pen
 
     # Pick staggered horizontal jog heights that avoid already-used lanes
-    base_leave = sy + 10.0
-    base_enter = dy - 10.0
+    base_leave = sy + 9.0
+    base_enter = dy - 9.0
     mid_gap = (sy + dy) / 2
-    leave_cands = [base_leave + k * 6.0 for k in range(4) if base_leave + k * 6.0 < dy - 12.0] or [mid_gap - 5.0]
-    enter_cands = [base_enter - k * 6.0 for k in range(4) if base_enter - k * 6.0 > sy + 12.0] or [mid_gap + 5.0]
+    leave_cands = [base_leave + k * 6.5 for k in range(6) if base_leave + k * 6.5 < dy - 12.0] or [mid_gap - 5.0]
+    enter_cands = [base_enter - k * 6.5 for k in range(6) if base_enter - k * 6.5 > sy + 12.0] or [mid_gap + 5.0]
 
     best_pts: list[tuple[float, float]] | None = None
     best_cost = float("inf")
@@ -340,10 +340,10 @@ def _edge_path(
 
     if best_pts is not None:
         if used_v_lanes is not None:
-            used_v_lanes.append((best_pts[2][0], best_pts[2][1], best_pts[3][1]))
+            used_v_lanes.append((best_pts[2][0], min(best_pts[2][1], best_pts[3][1]), max(best_pts[2][1], best_pts[3][1])))
         if used_h_lanes is not None:
-            used_h_lanes.append((best_pts[1][1], best_pts[1][0], best_pts[2][0]))
-            used_h_lanes.append((best_pts[3][1], best_pts[3][0], best_pts[4][0]))
+            used_h_lanes.append((best_pts[1][1], min(best_pts[1][0], best_pts[2][0]), max(best_pts[1][0], best_pts[2][0])))
+            used_h_lanes.append((best_pts[3][1], min(best_pts[3][0], best_pts[4][0]), max(best_pts[3][0], best_pts[4][0])))
         return _rounded_orthogonal_path(best_pts, r=6.5)
 
     # Guaranteed fallback: route around the outer left or right margin gutter
@@ -662,11 +662,17 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
             if e.kind == "prereq":
                 has_prereq_edge = True
                 lines.append(
+                    f'  <path d="{d}" fill="none" stroke="#fff" stroke-width="3.6" pointer-events="none"/>'
+                )
+                lines.append(
                     f'  <path {attrs} d="{d}" fill="none" stroke="#111" '
                     f'stroke-width="1.2" marker-end="url(#arrow-prereq)"/>'
                 )
             elif e.kind == "external":
                 has_ext_edge = True
+                lines.append(
+                    f'  <path d="{d}" fill="none" stroke="#fff" stroke-width="3.6" pointer-events="none"/>'
+                )
                 lines.append(
                     f'  <path {attrs} d="{d}" fill="none" stroke="#555" '
                     f'stroke-width="1.6" stroke-dasharray="8,3,2,3" marker-end="url(#arrow-ext)"/>'
