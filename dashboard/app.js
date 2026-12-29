@@ -235,7 +235,7 @@
 
     const svg = stage.querySelector("svg");
     if (svg) {
-      svg.style.transform = `scale(${zoom})`;
+      applyZoom();
       svg.querySelectorAll(".node").forEach((n) => {
         n.addEventListener("click", (ev) => {
           ev.stopPropagation();
@@ -259,11 +259,72 @@
     applyInteractiveStyles();
   }
 
+  function getBaseSvgWidth() {
+    const stage = $("svg-stage");
+    if (!stage) return 816;
+    if (window.innerWidth <= 820) {
+      return Math.max(280, stage.clientWidth - 20);
+    }
+    return 816;
+  }
+
+  function applyZoom() {
+    const stage = $("svg-stage");
+    const svg = stage?.querySelector("svg");
+    if (!svg) return;
+    const w = Math.round(getBaseSvgWidth() * zoom);
+    svg.style.width = `${w}px`;
+    svg.style.height = "auto";
+    svg.style.transform = "";
+    // Left-align when wider than viewport so left edge is always scrollable
+    stage.style.justifyContent = w > stage.clientWidth - 20 ? "flex-start" : "center";
+  }
+
   function setZoom(val) {
-    zoom = Math.max(0.5, Math.min(2.2, Math.round(val * 100) / 100));
-    const svg = $("svg-stage").querySelector("svg");
-    if (svg) svg.style.transform = `scale(${zoom})`;
+    zoom = Math.max(0.5, Math.min(3.0, Math.round(val * 100) / 100));
+    applyZoom();
     $("zoom-reset").textContent = `${Math.round(zoom * 100)}%`;
+  }
+
+  function setupPinchZoom() {
+    const stage = $("svg-stage");
+    if (!stage) return;
+    const pointers = new Map();
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+
+    const getDist = () => {
+      const [a, b] = [...pointers.values()];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+
+    stage.addEventListener("pointerdown", (ev) => {
+      if (ev.pointerType !== "touch") return;
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pointers.size === 2) {
+        pinchStartDist = getDist();
+        pinchStartZoom = zoom;
+      }
+    });
+
+    stage.addEventListener("pointermove", (ev) => {
+      if (!pointers.has(ev.pointerId)) return;
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pointers.size === 2 && pinchStartDist > 0) {
+        ev.preventDefault();
+        const scale = getDist() / pinchStartDist;
+        setZoom(pinchStartZoom * scale);
+      }
+    }, { passive: false });
+
+    const endPtr = (ev) => {
+      pointers.delete(ev.pointerId);
+      if (pointers.size < 2) pinchStartDist = 0;
+    };
+    stage.addEventListener("pointerup", endPtr);
+    stage.addEventListener("pointercancel", endPtr);
+
+    window.addEventListener("resize", () => applyZoom());
   }
 
   async function init() {
@@ -298,6 +359,7 @@
     $("zoom-in").addEventListener("click", () => setZoom(zoom + 0.15));
     $("zoom-out").addEventListener("click", () => setZoom(zoom - 0.15));
     $("zoom-reset").addEventListener("click", () => setZoom(1));
+    setupPinchZoom();
     $("clear-progress").addEventListener("click", () => {
       completed.clear();
       saveCompleted();
