@@ -433,15 +433,16 @@ def build_program_graph(program: Program, courses: dict[str, Course]) -> Program
 
 
 def build_elective_graph(program: Program, courses: dict[str, Course]) -> ProgramGraph | None:
-    """Build a full multi-layer dependency graph for a program's electives.
+    """Build a clean, readable multi-layer dependency graph for a program's electives.
 
-    Walks all transitive prerequisite & corequisite layers back to root courses.
-    Elective courses render as solid boxes (`kind="required"`), while feeder
-    courses (already required in the major or external) render as dashed muted
-    boxes (`kind="external"`) inside the layered DAG.
-
-    Returns None if the program has no electives with any pre/co-requisites.
+    - Multi-layer elective chains and multi-dependency electives appear in the main DAG.
+    - Zero-prereq standalone electives and high-fanout single-prereq leaf electives
+      (when one feeder unlocks ≥4 leaves with no further dependents) are neatly
+      grouped in the Page 2 footer so the graph stays crisp and readable.
+    - Non-elective feeder courses are clearly marked `(in major)` or `(external)`.
     """
+    from lcm_flowcharts.schema import ElectiveGroup
+
     elec_codes: list[str] = []
     seen_e: set[str] = set()
     for eg in program.electives:
@@ -453,13 +454,19 @@ def build_elective_graph(program: Program, courses: dict[str, Course]) -> Progra
     if not elec_codes:
         return None
 
+    # Identify courses already required by the major/minor
+    major_req_codes: set[str] = set()
+    for item in program.required:
+        if isinstance(item, ChoiceNode):
+            major_req_codes.update(item.any_of)
+        else:
+            major_req_codes.add(item)
+
     # Check if at least one elective has a prerequisite or corequisite
-    has_any_dep = False
-    for c in elec_codes:
-        co = courses[c]
-        if any(extract_prereq_codes(e) for e in co.prereqs + co.coreqs):
-            has_any_dep = True
-            break
+    has_any_dep = any(
+        any(extract_prereq_codes(e) for e in courses[c].prereqs + courses[c].coreqs)
+        for c in elec_codes
+    )
     if not has_any_dep:
         return None
 
@@ -477,8 +484,72 @@ def build_elective_graph(program: Program, courses: dict[str, Course]) -> Progra
                     closure.add(dep)
                     stack.append(dep)
 
+    # Build direct dep maps inside closure
+    deps_of: dict[str, set[str]] = {}
+    used_by: dict[str, set[str]] = {c: set() for c in closure}
+    for c in closure:
+        co = courses.get(c)
+        ds: set[str] = set()
+        if co:
+            for expr in co.prereqs + co.coreqs:
+                for d in extract_prereq_codes(expr):
+                    if d in closure and d != c:
+                        ds.add(d)
+                        used_by[d].add(c)
+        deps_of[c] = ds
+
     elec_set = set(elec_codes)
-    # Build a synthetic Program where ALL closure nodes participate in the layered DAG
+    footer_groups: list[ElectiveGroup] = []
+    excluded: set[str] = set()
+
+    # 1. Move standalone zero-prereq leaf electives into the Page 2 footer
+    no_prereq_leaves = sorted(c for c in elec_set if not deps_of[c] and not used_by[c])
+    if no_prereq_leaves:
+        footer_groups.append(
+            ElectiveGroup(
+                label="Electives with no additional prerequisites:",
+                courses=no_prereq_leaves,
+            )
+        )
+        excluded.update(no_prereq_leaves)
+
+    # 2. Group high-fanout single-dependency leaf electives (≥4 leaves sharing the
+    #    exact same single prerequisite/corequisite) into clean footer lists
+    by_single_dep: dict[str, list[str]] = {}
+    for c in sorted(elec_set - excluded):
+        if not used_by[c] and len(deps_of[c]) == 1:
+            only_dep = next(iter(deps_of[c]))
+            by_single_dep.setdefault(only_dep, []).append(c)
+
+    for feeder, leaves in sorted(by_single_dep.items()):
+        if len(leaves) >= 4:
+            role_tag = " (in major)" if feeder in major_req_codes else " (external)"
+            footer_groups.append(
+                ElectiveGroup(
+                    label=f"Direct electives requiring {feeder}{role_tag}:",
+                    courses=leaves,
+                )
+            )
+            excluded.update(leaves)
+
+    # Recompute which feeder courses are still actually needed by remaining graph nodes
+    keep_in_graph: set[str] = set()
+    q = [c for c in elec_set if c not in excluded]
+    while q:
+        cur = q.pop()
+        if cur in keep_in_graph:
+            continue
+        keep_in_graph.add(cur)
+        for d in deps_of.get(cur, ()):
+            if d not in keep_in_graph:
+                q.append(d)
+
+    # If everything collapsed to footer groups, keep the full closure in the graph
+    if not keep_in_graph:
+        keep_in_graph = closure
+        footer_groups = []
+
+    # Build a synthetic Program where all remaining closure nodes sit in the DAG
     elec_prog = Program(
         id=f"{program.id}-electives",
         title=f"{program.title.replace(' Departmental Requirements', '').replace(' Requirements', '')} — Electives",
@@ -488,24 +559,28 @@ def build_elective_graph(program: Program, courses: dict[str, Course]) -> Progra
         program_type=program.program_type,
         department=program.department,
         total_credits=program.total_credits,
-        grade_note="Solid boxes = elective courses. Dashed boxes = feeder prerequisite / corequisite courses.",
-        residency_note="Shows all transitive dependency layers back to root courses.",
+        grade_note="Solid = elective. Blue dashed = already in major. Gray dashed = external prereq.",
+        residency_note="Shows full multi-layer dependency chains (leaf groups listed below).",
         source=program.source,
         source_url=program.source_url,
-        required=sorted(closure),
-        electives=[],
+        required=sorted(keep_in_graph),
+        electives=footer_groups,
         footnotes=[
             "Page 2 of 2 — Consult the LCM Catalog and Class Schedule for current semester offerings."
         ],
         layout=program.layout.model_copy(
-            update={"max_cols": max(6, program.layout.max_cols), "tiers": {}}
+            update={"max_cols": max(7, program.layout.max_cols), "tiers": {}}
         ),
     )
     pg = build_program_graph(elec_prog, courses)
 
-    # Mark non-elective feeder courses with dashed styling while keeping them in their DAG tier
+    # Mark non-elective feeder courses with clear `(in major)` vs `(external)` styling & badge
     for nid, node in pg.nodes.items():
         if nid not in elec_set:
             node.kind = "external"
+            if nid in major_req_codes:
+                node.lines = [node.lines[0], *node.lines[1:2], "(in major)"]
+            else:
+                node.lines = [node.lines[0], *node.lines[1:2], "(external)"]
 
     return pg

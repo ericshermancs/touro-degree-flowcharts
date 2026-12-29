@@ -514,6 +514,13 @@ html, body {
   color: var(--accent);
 }
 
+.chip.is-done {
+  background: var(--done-bg);
+  border-color: var(--done);
+  color: var(--done);
+  font-weight: 600;
+}
+
 .loading {
   color: var(--muted);
   font-size: 14px;

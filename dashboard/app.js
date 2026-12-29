@@ -194,6 +194,7 @@
       else completed.delete(code);
       saveCompleted();
       updateProgressBar();
+      updateElectiveChipStates();
       applyInteractiveStyles();
     };
 
@@ -208,6 +209,13 @@
       chip.onclick = () => selectProgram(pr.id);
       wrap.appendChild(chip);
     }
+  }
+
+  function updateElectiveChipStates() {
+    document.querySelectorAll("#elective-chips .chip").forEach((chip) => {
+      const code = chip.dataset.code;
+      chip.classList.toggle("is-done", Boolean(code && completed.has(code)));
+    });
   }
 
   function renderElectiveChips(prog) {
@@ -233,7 +241,8 @@
     for (const code of codes) {
       const co = DATA.courses[code];
       const chip = document.createElement("button");
-      chip.className = "chip";
+      chip.className = "chip" + (completed.has(code) ? " is-done" : "");
+      chip.dataset.code = code;
       chip.type = "button";
       const tag = co && (co.prereq_codes.length || co.coreq_codes.length)
         ? ` (${[...co.prereq_codes.slice(0, 1)].join("")}${co.prereq_codes.length > 1 ? "+" : ""})`
@@ -318,10 +327,7 @@
   function getBaseSvgWidth() {
     const stage = $("svg-stage");
     if (!stage) return 816;
-    if (window.innerWidth <= 820) {
-      return Math.max(280, stage.clientWidth - 20);
-    }
-    return 816;
+    return Math.max(280, Math.min(816, stage.clientWidth - 24));
   }
 
   function applyZoom() {
@@ -506,6 +512,7 @@
       completed.clear();
       saveCompleted();
       updateProgressBar();
+      updateElectiveChipStates();
       applyInteractiveStyles();
     });
 

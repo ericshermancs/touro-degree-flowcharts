@@ -74,13 +74,23 @@ def _direct_req_tag(course: Course) -> str:
 def _render_box(node: GraphNode, interactive: bool = False) -> list[str]:
     out: list[str] = []
     is_ext = node.kind == "external"
+    is_in_major = is_ext and any(ln == "(in major)" for ln in node.lines)
     is_choice = node.kind == "choice"
 
-    stroke = "#777" if is_ext else "#111"
+    if is_in_major:
+        stroke = "#35618f"
+        fill = "#f0f5fa"
+        text_color = "#24476b"
+    elif is_ext:
+        stroke = "#777"
+        fill = "#fafafa"
+        text_color = "#555"
+    else:
+        stroke = "#111"
+        fill = "#ffffff"
+        text_color = "#111"
     stroke_w = "1.0"
     dash = ' stroke-dasharray="4,3"' if is_ext else ""
-    fill = "#fafafa" if is_ext else "#ffffff"
-    text_color = "#555" if is_ext else "#111"
     font_style = ' font-style="italic"' if is_ext else ""
 
     cls = f' class="node node-{node.kind}" data-node-id="{_esc(node.id)}" data-codes="{_esc(",".join(node.codes))}"'
