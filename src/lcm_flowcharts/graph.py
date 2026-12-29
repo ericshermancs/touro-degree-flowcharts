@@ -188,6 +188,22 @@ def build_program_graph(program: Program, courses: dict[str, Course]) -> Program
         pg.nodes[node.id] = node
         code_to_node[ext_code] = node.id
 
+    # Auto-discover any remaining transitive upstream prereqs/coreqs from courses.yaml
+    # so Page 1 stays in sync with Page 2 without needing manual external_prereqs lists.
+    queue = list(code_to_node.keys())
+    while queue:
+        cur = queue.pop()
+        course = courses.get(cur)
+        if not course:
+            continue
+        for expr in course.prereqs + course.coreqs:
+            for dep in extract_prereq_codes(expr):
+                if dep in courses and dep not in code_to_node:
+                    node = _build_node_display(dep, courses, kind="external")
+                    pg.nodes[node.id] = node
+                    code_to_node[dep] = node.id
+                    queue.append(dep)
+
     # Build edges (deduplicated)
     seen_edges: set[tuple[str, str, EdgeKind]] = set()
 

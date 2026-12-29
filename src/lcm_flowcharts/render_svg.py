@@ -417,8 +417,9 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
     if prog.residency_note:
         meta_items.append(prog.residency_note)
 
+    meta_wrap = 34 if (ext_nodes and has_cog) else (44 if ext_nodes else 52)
     for mi in meta_items:
-        for wl in _wrap_plain(mi, max_chars=52):
+        for wl in _wrap_plain(mi, max_chars=meta_wrap):
             meta_svg.append(
                 f'<text x="{MARGIN_L}" y="{left_y + 11}" font-family="Times New Roman, Georgia, serif" '
                 f'font-size="10.2" fill="#222">{_esc(wl)}</text>'
@@ -454,24 +455,31 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
             ty += 12.5
         right_y += cog_h + 6
 
-    # Position external prereq boxes in the upper center/right area
+    # Position external prereq boxes in the upper center/right area (wrapping rows if >3)
     ext_bottom_y = meta_start_y
     if ext_nodes:
-        ext_w = 122.0
-        ext_h = 42.0
-        gap_x = 14.0
-        total_ext_w = len(ext_nodes) * ext_w + (len(ext_nodes) - 1) * gap_x
-        if has_cog:
-            ext_x0 = PAGE_W - MARGIN_R - 250 - 20 - total_ext_w
-        else:
-            ext_x0 = PAGE_W - MARGIN_R - total_ext_w
-        ext_x0 = max(MARGIN_L + 280, ext_x0)
+        max_area_w = (PAGE_W - MARGIN_R - 270 - MARGIN_L - 220) if has_cog else (CONTENT_W - 250)
+        ext_gap_x = 12.0
+        ext_gap_y = 8.0
+        per_row = min(len(ext_nodes), 3)
+        ext_w = min(122.0, max(92.0, (max_area_w - (per_row - 1) * ext_gap_x) / max(1, per_row)))
+        ext_h = 40.0
         for idx, en in enumerate(ext_nodes):
+            r_idx = idx // per_row
+            c_idx = idx % per_row
+            row_count = min(per_row, len(ext_nodes) - r_idx * per_row)
+            row_w = row_count * ext_w + (row_count - 1) * ext_gap_x
+            if has_cog:
+                row_x0 = PAGE_W - MARGIN_R - 250 - 20 - row_w
+            else:
+                row_x0 = PAGE_W - MARGIN_R - row_w
+            row_x0 = max(MARGIN_L, row_x0)
             en.w = ext_w
             en.h = ext_h
-            en.x = ext_x0 + idx * (ext_w + gap_x)
-            en.y = meta_start_y
-        ext_bottom_y = meta_start_y + ext_h + 8
+            en.x = row_x0 + c_idx * (ext_w + ext_gap_x)
+            en.y = meta_start_y + r_idx * (ext_h + ext_gap_y)
+        n_ext_rows = (len(ext_nodes) + per_row - 1) // per_row
+        ext_bottom_y = meta_start_y + n_ext_rows * ext_h + max(0, n_ext_rows - 1) * ext_gap_y + 8
 
     graph_top_y = max(left_y, right_y, ext_bottom_y) + 22
 
@@ -723,11 +731,16 @@ def render_svg(pg: ProgramGraph, courses: dict[str, Course], interactive: bool =
         for eg_idx, eg in enumerate(prog.electives):
             if fy > PAGE_H - MARGIN_B - 40:
                 break
+            is_elec_page = prog.id.endswith("-electives")
+            suffix_html = (
+                ""
+                if is_elec_page
+                else ' <tspan font-weight="400" font-size="9.8" fill="#444">(consult LCM Catalog for details)</tspan>'
+            )
             lines.append(
                 f'<text x="{MARGIN_L}" y="{fy + 10}" font-family="Times New Roman, Georgia, serif" '
                 f'font-size="11.2" font-weight="600" fill="#111">'
-                f'{_esc(eg.label)} '
-                f'<tspan font-weight="400" font-size="9.8" fill="#444">(consult LCM Catalog for details)</tspan>'
+                f"{_esc(eg.label)}{suffix_html}"
                 f"</text>"
             )
             fy += 17
