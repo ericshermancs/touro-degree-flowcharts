@@ -155,11 +155,25 @@
     });
   }
 
+  const setSidebarOpen = (open) => {
+    const sb = $("sidebar");
+    const bd = $("sidebar-backdrop");
+    if (!sb || !bd) return;
+    sb.classList.toggle("is-open", open);
+    bd.hidden = !open;
+  };
+
+  const setDetailOpen = (open) => {
+    const dd = $("detail-drawer");
+    if (dd) dd.classList.toggle("is-open", open);
+  };
+
   function showCourseDetail(code) {
     const c = DATA.courses[code];
     if (!c) return;
     $("detail-empty").hidden = true;
     $("detail-content").hidden = false;
+    setDetailOpen(true);
     $("detail-code").textContent = c.code;
     $("detail-offering").textContent = c.offering || "Varies";
     $("detail-title").textContent = c.title;
@@ -207,6 +221,8 @@
 
     $("detail-empty").hidden = false;
     $("detail-content").hidden = true;
+    setDetailOpen(false);
+    setSidebarOpen(false);
 
     renderProgramList();
     updateProgressBar();
@@ -236,6 +252,7 @@
       });
       svg.addEventListener("click", () => {
         selectedNodeId = null;
+        setDetailOpen(false);
         applyInteractiveStyles();
       });
     }
@@ -270,6 +287,14 @@
     });
 
     $("color-mode-toggle").addEventListener("change", applyInteractiveStyles);
+    $("menu-toggle")?.addEventListener("click", () => setSidebarOpen(true));
+    $("sidebar-close")?.addEventListener("click", () => setSidebarOpen(false));
+    $("sidebar-backdrop")?.addEventListener("click", () => setSidebarOpen(false));
+    $("detail-close")?.addEventListener("click", () => {
+      selectedNodeId = null;
+      setDetailOpen(false);
+      applyInteractiveStyles();
+    });
     $("zoom-in").addEventListener("click", () => setZoom(zoom + 0.15));
     $("zoom-out").addEventListener("click", () => setZoom(zoom - 0.15));
     $("zoom-reset").addEventListener("click", () => setZoom(1));
