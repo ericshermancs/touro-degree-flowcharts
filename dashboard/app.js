@@ -299,7 +299,8 @@
       applyInteractiveStyles();
     });
 
-    // Mobile drag handle: drag up to expand, down to shrink or dismiss
+    // Mobile drag handle: drag up to expand, down to shrink; dismiss only when
+    // the "Mark course as completed" button drops below the viewport OR on a fast downward flick.
     const handle = $("detail-handle");
     const drawer = $("detail-drawer");
     if (handle && drawer) {
@@ -307,12 +308,18 @@
       let startY = 0;
       let startH = 0;
       let lastY = 0;
+      let prevY = 0;
+      let prevT = 0;
+      let velocityY = 0; // positive = moving downward (px/ms)
 
       handle.addEventListener("pointerdown", (ev) => {
         if (!drawer.classList.contains("is-open")) return;
         dragging = true;
         startY = ev.clientY;
         lastY = ev.clientY;
+        prevY = ev.clientY;
+        prevT = performance.now();
+        velocityY = 0;
         startH = drawer.getBoundingClientRect().height;
         drawer.classList.add("is-dragging");
         handle.setPointerCapture(ev.pointerId);
@@ -320,6 +327,15 @@
 
       handle.addEventListener("pointermove", (ev) => {
         if (!dragging) return;
+        const now = performance.now();
+        const dt = now - prevT;
+        if (dt > 0) {
+          // Smooth instantaneous downward velocity (px/ms)
+          const instV = (ev.clientY - prevY) / dt;
+          velocityY = velocityY * 0.4 + instV * 0.6;
+          prevY = ev.clientY;
+          prevT = now;
+        }
         lastY = ev.clientY;
         const delta = startY - ev.clientY; // positive = drag up (taller)
         const vh = window.innerHeight;
@@ -340,9 +356,11 @@
         const delta = startY - lastY;
         const finalH = startH + delta;
         const vh = window.innerHeight;
+        const completeBtn = drawer.querySelector(".complete-toggle");
+        const btnBelowScreen = completeBtn ? completeBtn.getBoundingClientRect().top >= vh : finalH < 72;
+        const fastSwipeDown = delta < -25 && velocityY > 0.75;
         drawer.style.transform = "";
-        // Only dismiss when dragged almost all the way to the bottom edge
-        if (finalH < 72) {
+        if (btnBelowScreen || fastSwipeDown) {
           selectedNodeId = null;
           setDetailOpen(false);
           applyInteractiveStyles();
