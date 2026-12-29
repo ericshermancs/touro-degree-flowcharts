@@ -242,22 +242,41 @@ def build_program_graph(program: Program, courses: dict[str, Course]) -> Program
     if program.layout.transitive_reduction:
         pg.edges = _transitive_reduction(req_ids, pg.edges)
 
-    # Assign topological tiers for non-external nodes
-    # External nodes stay at tier -1 (rendered in header zone)
-    for nid, n in pg.nodes.items():
-        if n.kind == "external":
-            n.tier = -1
-
-    in_edges: dict[str, set[str]] = {nid: set() for nid in req_ids}
-    out_edges: dict[str, set[str]] = {nid: set() for nid in req_ids}
+    # Only root external nodes (with NO required-course ancestors) stay in the
+    # header zone (tier -1). Intermediate external "bridge" courses that depend
+    # on a required course (e.g. MCON 141 -> MCON 232 -> 264 -> 357 -> 452 in
+    # Cybersecurity) join the main layered DAG so arrows always flow downward.
+    req_base = {nid for nid, n in pg.nodes.items() if n.kind != "external"}
+    ext_base = {nid for nid, n in pg.nodes.items() if n.kind == "external"}
+    reachable_from_req: set[str] = set()
+    fwd: dict[str, set[str]] = {}
     for e in pg.edges:
-        if e.src in req_ids and e.dst in req_ids and e.kind == "prereq":
+        fwd.setdefault(e.src, set()).add(e.dst)
+    stk = list(req_base)
+    while stk:
+        cur = stk.pop()
+        for nxt in fwd.get(cur, ()):
+            if nxt not in reachable_from_req:
+                reachable_from_req.add(nxt)
+                stk.append(nxt)
+
+    bridge_ext_ids = ext_base & reachable_from_req
+    dag_ids = req_base | bridge_ext_ids
+    header_ext_ids = ext_base - bridge_ext_ids
+
+    for nid in header_ext_ids:
+        pg.nodes[nid].tier = -1
+
+    in_edges: dict[str, set[str]] = {nid: set() for nid in dag_ids}
+    out_edges: dict[str, set[str]] = {nid: set() for nid in dag_ids}
+    for e in pg.edges:
+        if e.src in dag_ids and e.dst in dag_ids and e.kind in ("prereq", "external"):
             in_edges[e.dst].add(e.src)
             out_edges[e.src].add(e.dst)
 
     # Longest-path layering (Kahn's algorithm)
     tier_map: dict[str, int] = {}
-    indeg = {nid: len(in_edges[nid]) for nid in req_ids}
+    indeg = {nid: len(in_edges[nid]) for nid in dag_ids}
     ready = sorted([nid for nid, d in indeg.items() if d == 0])
     while ready:
         u = ready.pop(0)
@@ -269,16 +288,16 @@ def build_program_graph(program: Program, courses: dict[str, Course]) -> Program
                 ready.append(v)
 
     # Fallback for any remaining nodes (e.g. only connected by coreqs)
-    for nid in sorted(req_ids):
+    for nid in sorted(dag_ids):
         if nid not in tier_map:
             tier_map[nid] = 0
 
     # Align corequisite-dependent nodes (no prereq inputs of their own) onto
     # the same tier as their corequisite source (e.g. MCON 368 beside MCON 364).
-    for _ in range(len(req_ids)):
+    for _ in range(len(dag_ids)):
         changed = False
         for e in pg.edges:
-            if e.kind == "coreq" and e.src in req_ids and e.dst in req_ids:
+            if e.kind == "coreq" and e.src in dag_ids and e.dst in dag_ids:
                 if not in_edges[e.dst] and tier_map[e.dst] < tier_map[e.src]:
                     tier_map[e.dst] = tier_map[e.src]
                     changed = True
@@ -288,15 +307,15 @@ def build_program_graph(program: Program, courses: dict[str, Course]) -> Program
     # Pull-down (ALAP-lite) pass: shorten long prerequisite arrows by pulling
     # nodes closer to the earliest tier that consumes them, without breaking
     # corequisite proximity or prerequisite ordering.
-    coreq_neighbors: dict[str, set[str]] = {nid: set() for nid in req_ids}
+    coreq_neighbors: dict[str, set[str]] = {nid: set() for nid in dag_ids}
     for e in pg.edges:
-        if e.kind == "coreq" and e.src in req_ids and e.dst in req_ids:
+        if e.kind == "coreq" and e.src in dag_ids and e.dst in dag_ids:
             coreq_neighbors[e.src].add(e.dst)
             coreq_neighbors[e.dst].add(e.src)
 
-    for _ in range(len(req_ids)):
+    for _ in range(len(dag_ids)):
         changed = False
-        for nid in sorted(req_ids):
+        for nid in sorted(dag_ids):
             if not out_edges[nid]:
                 continue
             # Do not pull a node if it has a coreq neighbor pinned at a higher tier
@@ -313,13 +332,13 @@ def build_program_graph(program: Program, courses: dict[str, Course]) -> Program
     # Apply manual tier overrides if specified in YAML
     for code_or_id, forced_tier in program.layout.tiers.items():
         target_id = code_to_node.get(code_or_id, code_or_id)
-        if target_id in req_ids:
+        if target_id in dag_ids:
             tier_map[target_id] = forced_tier
 
     # Wrap overly wide tiers so nothing overflows horizontally
     max_cols = max(3, program.layout.max_cols)
     raw_tiers: dict[int, list[str]] = {}
-    for nid in sorted(req_ids):
+    for nid in sorted(dag_ids):
         raw_tiers.setdefault(tier_map[nid], []).append(nid)
 
     # Re-index tiers densely & split wide tiers without splitting corequisite pairs
