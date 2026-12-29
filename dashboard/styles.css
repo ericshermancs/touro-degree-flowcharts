@@ -534,6 +534,14 @@ html, body {
   font-weight: 600;
 }
 
+.chip.is-selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
 .loading {
   color: var(--muted);
   font-size: 14px;
