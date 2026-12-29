@@ -283,10 +283,38 @@
     stage.style.justifyContent = w > stage.clientWidth - 20 ? "flex-start" : "center";
   }
 
-  function setZoom(val) {
-    zoom = Math.max(0.5, Math.min(3.0, Math.round(val * 100) / 100));
+  function setZoom(val, clientX = null, clientY = null) {
+    const stage = $("svg-stage");
+    const svg = stage?.querySelector("svg");
+    const oldZoom = zoom;
+    const nextZoom = Math.max(0.5, Math.min(3.0, Math.round(val * 100) / 100));
+    if (!stage || !svg || nextZoom === oldZoom) {
+      zoom = nextZoom;
+      applyZoom();
+      $("zoom-reset").textContent = `${Math.round(zoom * 100)}%`;
+      return;
+    }
+
+    // Anchor around the pinch midpoint (or viewport center for +/- buttons)
+    const stageRect = stage.getBoundingClientRect();
+    const svgRectBefore = svg.getBoundingClientRect();
+    const anchorX = clientX !== null ? clientX : stageRect.left + stageRect.width / 2;
+    const anchorY = clientY !== null ? clientY : stageRect.top + stageRect.height / 2;
+
+    // Fractional position inside the SVG under the anchor point before zooming
+    const fracX = (anchorX - svgRectBefore.left) / Math.max(1, svgRectBefore.width);
+    const fracY = (anchorY - svgRectBefore.top) / Math.max(1, svgRectBefore.height);
+
+    zoom = nextZoom;
     applyZoom();
     $("zoom-reset").textContent = `${Math.round(zoom * 100)}%`;
+
+    // Reposition scroll so that exact fractional SVG point stays under the anchor
+    const svgRectAfter = svg.getBoundingClientRect();
+    const targetScreenX = svgRectAfter.left + fracX * svgRectAfter.width;
+    const targetScreenY = svgRectAfter.top + fracY * svgRectAfter.height;
+    stage.scrollLeft += targetScreenX - anchorX;
+    stage.scrollTop += targetScreenY - anchorY;
   }
 
   function setupPinchZoom() {
@@ -296,16 +324,20 @@
     let pinchStartDist = 0;
     let pinchStartZoom = 1;
 
-    const getDist = () => {
+    const getPinchMetrics = () => {
       const [a, b] = [...pointers.values()];
-      return Math.hypot(a.x - b.x, a.y - b.y);
+      return {
+        dist: Math.hypot(a.x - b.x, a.y - b.y),
+        midX: (a.x + b.x) / 2,
+        midY: (a.y + b.y) / 2,
+      };
     };
 
     stage.addEventListener("pointerdown", (ev) => {
       if (ev.pointerType !== "touch") return;
       pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       if (pointers.size === 2) {
-        pinchStartDist = getDist();
+        pinchStartDist = getPinchMetrics().dist;
         pinchStartZoom = zoom;
       }
     });
@@ -315,8 +347,8 @@
       pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
       if (pointers.size === 2 && pinchStartDist > 0) {
         ev.preventDefault();
-        const scale = getDist() / pinchStartDist;
-        setZoom(pinchStartZoom * scale);
+        const { dist, midX, midY } = getPinchMetrics();
+        setZoom(pinchStartZoom * (dist / pinchStartDist), midX, midY);
       }
     }, { passive: false });
 
